@@ -27,6 +27,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;grid-templa
 button{font:600 14px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mute)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dim{position:absolute;transform:translate(-50%,-50%);font:600 13px Archivo,system-ui,sans-serif;color:#fff;background:#c8371e;padding:2px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}
 #info{grid-column:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;min-height:74px}
 aside{grid-row:1 / span 2;grid-column:2}
 @media(max-width:900px){aside{grid-row:auto;grid-column:1}}
@@ -58,10 +59,11 @@ tr:last-child td{border-bottom:0}
     <p class="sub">Itsestään seisova kolmiorunko, C24-puu ja 18 mm koivuvaneri. Mitat millimetreinä.</p>
   </div>
   <div class="figs">
-    <div><b>2432</b><span>leveys (paneeli 2240)</span></div>
+    <div><b>2536</b><span>leveys (paneeli 2240)</span></div>
+    <div><b>35°</b><span>kaltevuus pystystä</span></div>
     <div><b>1714</b><span>syvyys</span></div>
     <div><b>2476</b><span>korkeus</span></div>
-    <div><b>2440</b><span>paneeli 35° pystystä</span></div>
+    <div><b>2440</b><span>paneelin pituus</span></div>
   </div>
 </header>
 <main>
@@ -122,7 +124,8 @@ const LAYERS=[
  {g:'tuet',n:'Nurjahdustuet',c:'#c98d4a',on:true},
  {g:'lattia',n:'Lattiakehys',c:'#8a5a2b',on:true},
  {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
- {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false}
+ {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
+ {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -218,7 +221,45 @@ COLS.forEach(x=>{for(let j=0;j<12;j++){const [s,z]=F(100+200*j,-1.5);m4.compose(
   for(const z of[70,150]){m4.compose(new T.Vector3(x,z,1.5),qKick,one);nuts.setMatrixAt(i++,m4);}});
 nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
 
-const VIEWS={viisto:[5250,2400,5800],edesta:[1120,1400,7850],sivulta:[8100,1350,700],takaa:[-2700,2800,-4950]};
+const V3=(x,s,z)=>new T.Vector3(x,z,s);
+const dimPts=[],extPts=[],labels=[];
+function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
+function dim(a,b,txt,tk){dimPts.push(a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk));lab(a.clone().add(b).multiplyScalar(0.5),txt);}
+function ext(a,b){extPts.push(a,b);}
+const X0=W+96+300,TXZ=V3(40,0,40),TXS=V3(40,40,0),TSZ=V3(0,40,40);
+dim(V3(X0,1548,0),V3(X0,1548,2477),'2476',TXZ);
+ext(V3(W+96,1548,2477),V3(X0+60,1548,2477));ext(V3(W+148,1548,0),V3(X0+60,1548,0));
+dim(V3(X0,-166,0),V3(X0,1548,0),'1714',TXS);
+ext(V3(W+148,-166,0),V3(X0+60,-166,0));
+dim(V3(X0,0,0),V3(X0,0,200),'200',TXZ);
+ext(V3(W,0,200),V3(X0+60,0,200));
+const Fm=(d,o)=>{const [s,z]=F(d,o);return V3(X0,s,z);};
+dim(Fm(0,-250),Fm(2440,-250),'2440',TSZ);
+ext(Fm(0,-40),Fm(0,-310));ext(Fm(2440,-40),Fm(2440,-310));
+const [as,az]=F(2440);
+dimPts.push(V3(X0,as,az),V3(X0,as,az-1000),V3(X0,as,az),V3(X0,as-1000*SN,az-1000*CS));
+for(let a=0;a<35;a+=2.5){const r1=a*Math.PI/180,r2=(a+2.5)*Math.PI/180;
+  dimPts.push(V3(X0,as-650*Math.sin(r1),az-650*Math.cos(r1)),V3(X0,as-650*Math.sin(r2),az-650*Math.cos(r2)));}
+lab(V3(X0,as-830*Math.sin(17.5*Math.PI/180),az-830*Math.cos(17.5*Math.PI/180)),'35°');
+const zt=2477+250;
+dim(V3(0,1448,zt),V3(W,1448,zt),'2240 paneeli',TXZ);
+ext(V3(0,1448,2477),V3(0,1448,zt+60));ext(V3(W,1448,2477),V3(W,1448,zt+60));
+const sf=1548+350;
+dim(V3(-148,sf,0),V3(W+148,sf,0),'2536',TXS);
+ext(V3(-148,1548,0),V3(-148,sf+60,0));ext(V3(W+148,1548,0),V3(W+148,sf+60,0));
+groups.mitat.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(dimPts),new T.LineBasicMaterial({color:0xc8371e})),
+  new T.LineSegments(new T.BufferGeometry().setFromPoints(extPts),new T.LineBasicMaterial({color:0xc8371e,transparent:true,opacity:0.45})));
+function placeLabels(){
+  const show=groups.mitat.visible,w=stage.clientWidth,h=stage.clientHeight;
+  labels.forEach(({p,el})=>{
+    if(!show){el.style.display='none';return;}
+    const v=p.clone().project(camera);
+    if(v.z>1){el.style.display='none';return;}
+    el.style.display='';el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px';
+  });
+}
+
+const VIEWS={viisto:[5700,2600,6300],edesta:[1120,1450,8500],sivulta:[8800,1400,700],takaa:[-3000,3000,-5400]};
 const TARGET=new T.Vector3(1120,1150,700);
 controls.target.copy(TARGET);camera.position.set(...VIEWS.viisto);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -271,7 +312,7 @@ const ro=new ResizeObserver(size);ro.observe(stage);size();
 function loop(now){
   if(tween){const t=Math.min(1,(now-tween.t0)/700),e=t<.5?2*t*t:1-(-2*t+2)**2/2;
     camera.position.lerpVectors(tween.from,tween.to,e);controls.target.lerpVectors(tween.tf,TARGET,e);if(t>=1)tween=null;}
-  controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);
+  controls.update();renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 }
