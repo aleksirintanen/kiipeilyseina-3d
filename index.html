@@ -90,12 +90,14 @@ tr:last-child td{border-bottom:0}
   <aside>
     <div class="box">
       <h2>Sijoitus huoneessa</h2>
-      <label class="sl" for="gap">Takareunasta polvimuuriin <output id="gapv">800 mm</output></label>
-      <input type="range" id="gap" min="300" max="1600" step="10" value="800">
-      <label class="sl" for="hc">Katon korkeus kaiteen kohdalla <output id="hv">3,50 m</output></label>
+      <label class="sl" for="gap">Takareunasta polvimuuriin <output id="gapv">1150 mm</output></label>
+      <input type="range" id="gap" min="300" max="1600" step="10" value="1150">
+      <label class="sl" for="ang">Katon kaltevuus vaakatasosta <output id="angv">33,5°</output></label>
+      <input type="range" id="ang" min="25" max="65" step="0.5" value="33.5">
+      <label class="sl" for="hc">Katon korkein kohta <output id="hv">3,50 m</output></label>
       <input type="range" id="hc" min="3000" max="4200" step="50" value="3500">
       <dl id="checks"></dl>
-      <p class="note">Oletus: katto nousee tasaisesti polvimuurin 0,8 metristä kaiteen kohdalle. Polvimuurista kaiteeseen 4,2 m, polvimuurista oven listaan 3,1 m, ovi listoineen 1 m, sarana kaiteen puolella.</p>
+      <p class="note">Katto nousee polvimuurin 0,8 metristä annetussa kulmassa korkeimpaan kohtaan ja jatkuu siitä vaakasuorana. Polvimuurista kaiteeseen 4,2 m, oven listaan 3,1 m, ovi listoineen 1 m, sarana kaiteen puolella.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -230,7 +232,7 @@ addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
 addBox('runko','tukipala',box(W-192,W-144,1400,1498,1978,2178),COL.kikkeri);
 const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:3100,door:1000,left:2300};
 const room=groups.seina,roomLabels=[];
-let gap=800,Hc=3500,ceilMat=null;
+let gap=1150,Hc=3500,ang=33.5,ceilMat=null;
 function rmesh(axis,prof,a0,a1,color,op){
   const geo=prismGeo(axis,prof,a0,a1);
   const mat=new T.MeshLambertMaterial({color,side:T.DoubleSide,transparent:true,opacity:op,depthWrite:false});
@@ -241,17 +243,20 @@ function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl
 function buildRoom(){
   while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
   roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
-  const {w0,w1}=ROOM,sk=-166-gap,sR=sk+ROOM.depth,k=(Hc-ROOM.knee)/ROOM.depth,zc=s=>ROOM.knee+(s-sk)*k;
+  const {w0,w1}=ROOM,sk=-166-gap,sR=sk+ROOM.depth,tk=Math.tan(ang*Math.PI/180),sf=sk+(Hc-ROOM.knee)/tk;
+  const zc=s=>Math.min(Hc,ROOM.knee+(s-sk)*tk);
+  const tops=(s0,s1)=>[[s1,zc(s1)],...(sf>s0&&sf<s1?[[sf,Hc]]:[]),[s0,zc(s0)]];
   const GREY=0x9a9a9a;
   rmesh('s',[[w0,-20],[w1,-20],[w1,0],[w0,0]],sk,sR,0xa59a8a,0.16);
   rmesh('s',[[w0-100,0],[w1+100,0],[w1+100,ROOM.knee],[w0-100,ROOM.knee]],sk-100,sk,GREY,0.3);
-  const piece=(xa,xb,s0,s1)=>rmesh('x',[[s0,0],[s1,0],[s1,zc(s1)],[s0,zc(s0)]],xa,xb,GREY,0.16);
+  const piece=(xa,xb,s0,s1)=>rmesh('x',[[s0,0],[s1,0],...tops(s0,s1)],xa,xb,GREY,0.16);
   const d0=sk+ROOM.right,d1=d0+ROOM.door;
   piece(w1,w1+100,sk,d0);
-  rmesh('x',[[d0,2100],[d1,2100],[d1,zc(d1)],[d0,zc(d0)]],w1,w1+100,GREY,0.16);
+  rmesh('x',[[d0,2100],[d1,2100],...tops(d0,d1)],w1,w1+100,GREY,0.16);
   piece(w1,w1+100,d1,sR);
   piece(w0-100,w0,sk,sk+ROOM.left);
-  ceilMat=rmesh('x',[[sk,ROOM.knee],[sR,Hc],[sR,Hc+40],[sk,ROOM.knee+40]],w0-100,w1+100,0xb0a89c,0.22);
+  const low=[[sk,ROOM.knee],...(sf<sR?[[sf,Hc]]:[]),[sR,zc(sR)]];
+  ceilMat=rmesh('x',[...low,...low.slice().reverse().map(p=>[p[0],p[1]+40])],w0-100,w1+100,0xb0a89c,0.22);
   rmesh('s',[[w0,950],[w1,950],[w1,1000],[w0,1000]],sR,sR+50,0x6b6b6b,0.8);
   for(let x=w0+60;x<w1;x+=150)rmesh('s',[[x,0],[x+20,0],[x+20,950],[x,950]],sR+15,sR+35,0x6b6b6b,0.6);
   const hs=d1-50,leaf=900;
@@ -278,6 +283,7 @@ function updateChecks(zc,sk,d0,hs,leaf,sR){
   const row=(t,v,ok,msg)=>`<dt>${t}</dt><dd class="${ok?'ok':'bad'}">${v} mm${msg?` <small>${msg}</small>`:''}</dd>`;
   document.getElementById('gapv').textContent=`${gap} mm`;
   document.getElementById('hv').textContent=`${(Hc/1000).toFixed(2).replace('.',',')} m`;
+  document.getElementById('angv').textContent=`${String(ang).replace('.',',')}° (pystystä ${String(90-ang).replace('.',',')}°)`;
   document.getElementById('checks').innerHTML=
     row('Katon vara yläkulmassa',(clear>0?'+':'')+clear,clear>=50,clear<0?'törmää':'')+
     row('Etureunasta oven karmiin',toDoor,toDoor>=0)+
@@ -346,6 +352,8 @@ buildRoom();
 const gapIn=document.getElementById('gap'),hcIn=document.getElementById('hc');
 gapIn.addEventListener('input',()=>{gap=+gapIn.value;buildRoom();});
 hcIn.addEventListener('input',()=>{Hc=+hcIn.value;buildRoom();});
+const angIn=document.getElementById('ang');
+angIn.addEventListener('input',()=>{ang=+angIn.value;buildRoom();});
 
 const VIEWS={viisto:[-4200,4300,8600],edesta:[700,1700,9800],sivulta:[-7800,1800,1000],takaa:[-3200,4200,-5600],ylhaalta:[600,10500,1010]};
 const TARGET=new T.Vector3(600,1200,1000);
