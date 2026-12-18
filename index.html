@@ -95,7 +95,7 @@ tr:last-child td{border-bottom:0}
       <label class="sl" for="hc">Katon korkeus kaiteen kohdalla <output id="hv">3,50 m</output></label>
       <input type="range" id="hc" min="3000" max="4200" step="50" value="3500">
       <dl id="checks"></dl>
-      <p class="note">Oletus: katto nousee tasaisesti polvimuurin 0,8 metristä kaiteen kohdalle. Polvimuurista kaiteeseen 4,2 m, oikea seinä 2,8 m oveen, ovi 1 m.</p>
+      <p class="note">Oletus: katto nousee tasaisesti polvimuurin 0,8 metristä kaiteen kohdalle. Polvimuurista kaiteeseen 4,2 m, polvimuurista oven listaan 3,1 m, ovi listoineen 1 m, sarana kaiteen puolella.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -228,7 +228,7 @@ addBox('runko','tolppa',box(W-144,W-48,1400,1548,48,2477),COL.runko);
 addBox('runko','ylapalkki',box(0,W-144,1400,1496,2178,2327),COL.runko);
 addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
 addBox('runko','tukipala',box(W-192,W-144,1400,1498,1978,2178),COL.kikkeri);
-const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:2800,door:1000,left:2300};
+const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:3100,door:1000,left:2300};
 const room=groups.seina,roomLabels=[];
 let gap=800,Hc=3500,ceilMat=null;
 function rmesh(axis,prof,a0,a1,color,op){
