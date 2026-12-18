@@ -135,7 +135,7 @@ const PARTS=[
  {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä',q:'12',m:'48×98×317',mat:'C24',g:'tuet'},
  {id:'paneeli',n:'Paneelivaneri',q:'2',m:'18×1220×2240',mat:'koivu BB/WG',g:'paneeli'},
  {id:'kikkerivaneri',n:'Kikkerivaneri. Oikeaan palaan lovi 148×48 sivulattiapalkin kohdalle.',q:'2',m:'18×200×1120',mat:'koivu BB/WG',g:'paneeli'},
- {id:'tmutteri',n:'T-mutteri',q:'168',m:'M10, 12×12 paneeliin, 12×2 kikkeriin',mat:'teräs',g:'tmutterit'}
+ {id:'tmutteri',n:'T-mutteri',q:'156',m:'M10, 12×12 paneeliin, 12 kikkeriin (rivi 125 mm korkeudella, patjan yläpuolella)',mat:'teräs',g:'tmutterit'}
 ];
 const LAYERS=[
  {g:'paneeli',n:'Vaneri',c:'#ead3a3',on:true},
@@ -150,7 +150,7 @@ const LAYERS=[
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
- patja:{n:'Kaatumapatja',m:'Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.',q:'1',mat:'vähintään 2,4 × 2,7 m'}
+ patja:{n:'Boulderpatja 10 cm',m:'Lattialla lattiakehyksen sisällä, kolmion alla ja vähintään 1 m tolppien eteen. Pinta noin 100 mm, kikkeri 200 mm.',q:'1–2',mat:'yhteensä n. 2,3 × 2,6 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -290,7 +290,7 @@ function updateChecks(zc,sk,d0,hs,leaf,sR){
     row('Patjan (1 m) reunasta kaiteeseen',toRail,toRail>=300)+
     row('Oven kääntöalan ja patjan väli',doorPad,doorPad>=0,doorPad<0?'ovi osuu patjaan':'');
 }
-addBox('patja','patja',box(-148,W+148,0,2548,48,248),0x3a6ea5);
+addBox('patja','patja',box(-148,W,0,2548,0,100),0x3a6ea5);
 groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
 
 const boltGeo=new T.CylinderGeometry(6,6,172,14);boltGeo.rotateZ(Math.PI/2);
@@ -300,14 +300,14 @@ for(const xc of[-24,W-72])for(const [s,z] of[[1420,2373],[1470,2433]]){const b=n
 const COLS=[];for(let k=0;k<6;k++)COLS.push(128+365.333*k,285.333+365.333*k);
 const nutGeo=new T.CylinderGeometry(10,10,3,12);
 const nutMat=new T.MeshLambertMaterial({color:0x333333});
-const n=COLS.length*14;
+const n=COLS.length*13;
 const nuts=new T.InstancedMesh(nutGeo,nutMat,n);
 const m4=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
 const qFace=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,-SN,CS));
 const qKick=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,0,1));
 let i=0;
 COLS.forEach(x=>{for(let j=0;j<12;j++){const [s,z]=F(100+200*j,-1.5);m4.compose(new T.Vector3(x,z,s),qFace,one);nuts.setMatrixAt(i++,m4);}
-  for(const z of[70,150]){m4.compose(new T.Vector3(x,z,1.5),qKick,one);nuts.setMatrixAt(i++,m4);}});
+  for(const z of[125]){m4.compose(new T.Vector3(x,z,1.5),qKick,one);nuts.setMatrixAt(i++,m4);}});
 nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
 
 const V3=(x,s,z)=>new T.Vector3(x,z,s);
