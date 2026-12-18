@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiipeilyseinä 35°, 3D-malli</title>
+<meta name="claude:search" content="Interaktiivinen 3D-malli itsestään seisovasta kiipeilyseinästä, jossa on 35 asteen kaltevuus ja suorakulmakolmion muotoinen puurunko. Mallia voi pyörittää, osia voi piilottaa ja näyttää, ja osaa napauttamalla näkee sen mitat. Mukana osaluettelo ja OBJ-vienti. Muistuttaa rakennuspiirustusta tai CAD-katselinta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efede9,#151413);--ink:light-dark(#1b1a18,#ecebe7);--mute:light-dark(#5f5b55,#a9a49c);--panel:light-dark(#ffffff,#201f1d);--line:light-dark(#d9d5ce,#34322f);--stage:light-dark(#e3e0da,#1c1b19);--acc:#c8371e;--wood:#d9a25f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:20px 16px 12px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.figs{display:flex;flex-wrap:wrap;gap:8px 22px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:22px;font-weight:800;line-height:1.1}
+.figs span{font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+#stage{position:relative;background:var(--stage);border-radius:14px;height:min(72vh,720px);min-height:420px;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#info{grid-column:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;min-height:74px}
+aside{grid-row:1 / span 2;grid-column:2}
+@media(max-width:900px){aside{grid-row:auto;grid-column:1}}
+#info b{display:block;font-size:17px}
+#info .m{color:var(--mute)}
+aside{display:flex;flex-direction:column;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{font-size:17px;margin:0 0 8px;font-weight:800}
+label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
+label i{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid #0003}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+#objmsg{font-size:13px;color:var(--mute);margin:8px 0 0}
+section{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+section h2{font-size:24px;font-weight:800;margin:8px 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kiipeilyseinä 35°, 3D-malli</h1>
+    <p class="sub">Itsestään seisova kolmiorunko, C24-puu ja 18 mm koivuvaneri. Mitat millimetreinä.</p>
+  </div>
+  <div class="figs">
+    <div><b>2432</b><span>leveys (paneeli 2240)</span></div>
+    <div><b>1714</b><span>syvyys</span></div>
+    <div><b>2476</b><span>korkeus</span></div>
+    <div><b>2440</b><span>paneeli 35° pystystä</span></div>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <div id="load">Ladataan 3D-mallia…</div>
+    <div class="views">
+      <button data-v="viisto">Viisto</button>
+      <button data-v="edesta">Edestä</button>
+      <button data-v="sivulta">Sivulta</button>
+      <button data-v="takaa">Takaa</button>
+    </div>
+  </div>
+  <div id="info"><b>Napauta osaa</b><span class="m">niin näet sen mitat. Vedä kääntääksesi, nipistä tai rullaa zoomataksesi.</span></div>
+  <aside>
+    <div class="box">
+      <h2>Näytä osat</h2>
+      <div id="layers"></div>
+      <label><input type="checkbox" id="xray"> Läpinäkyvä vaneri</label>
+    </div>
+    <div class="box">
+      <h2>Vie malli</h2>
+      <button id="obj">Kopioi OBJ-tiedosto</button>
+      <p id="objmsg">Kopioi näkyvät osat OBJ-muodossa (mm, Y ylös). Liitä tekstieditoriin ja tallenna nimellä seina.obj, niin malli aukeaa esimerkiksi SketchUpissa, Blenderissä tai Fusionissa.</p>
+    </div>
+  </aside>
+</main>
+<section>
+  <h2>Osaluettelo</h2>
+  <table class="stack"><thead><tr><th>Osa</th><th>Kpl</th><th>Mitta (mm)</th><th>Materiaali</th></tr></thead><tbody id="parts"></tbody></table>
+  <p class="note">Ruuvit ja kulmaraudat ovat erillisessä tarvikelistassa. Kaarten vinoleikkaukset tehdään mallikaaren mukaan paikan päällä.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const PARTS=[
+ {id:'kaari',n:'Kaari',q:'7',m:'48×148, aihio 2850, valmis n. 2820',mat:'C24',g:'kaaret'},
+ {id:'tolppa',n:'Tolppa, 2 lautaa laminoituna',q:'2 (4 lautaa)',m:'96×148×2428',mat:'C24',g:'runko'},
+ {id:'ylapalkki',n:'Yläpalkki, 2 lautaa laminoituna, tolppien välissä',q:'1 (2 lautaa)',m:'96×148×2240',mat:'C24',g:'runko'},
+ {id:'tukipala',n:'Yläpalkin tukipala tolpan kyljessä',q:'2',m:'48×98×200',mat:'C24',g:'runko'},
+ {id:'pultti',n:'Pultti, reunakaari tolppaan',q:'4',m:'M12×180, aluslevyt ja lukkomutteri',mat:'kuumasinkitty',g:'runko'},
+ {id:'sivulattia',n:'Sivulattiapalkki, lappeellaan',q:'2',m:'48×148×1714',mat:'C24',g:'lattia'},
+ {id:'etutaka',n:'Etu- ja takalattiapalkki, lappeellaan',q:'2',m:'48×148×2240',mat:'C24',g:'lattia'},
+ {id:'nurkka',n:'Nurkkalevy lattiakehyksen päällä',q:'4',m:'18, n. 400×400',mat:'vaneri tai OSB',g:'lattia'},
+ {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:'48×148×2240',mat:'C24',g:'kikkeri'},
+ {id:'pystytuki',n:'Kikkerin pystytuki',q:'7',m:'48×98×104',mat:'C24',g:'kikkeri'},
+ {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä',q:'12',m:'48×98×317',mat:'C24',g:'tuet'},
+ {id:'paneeli',n:'Paneelivaneri',q:'2',m:'18×1220×2240',mat:'koivu BB/WG',g:'paneeli'},
+ {id:'kikkerivaneri',n:'Kikkerivaneri',q:'2',m:'18×200×1120',mat:'koivu BB/WG',g:'paneeli'},
+ {id:'tmutteri',n:'T-mutteri',q:'168',m:'M10, 12×12 paneeliin, 12×2 kikkeriin',mat:'teräs',g:'tmutterit'}
+];
+const LAYERS=[
+ {g:'paneeli',n:'Vaneri',c:'#ead3a3',on:true},
+ {g:'kaaret',n:'Kaaret',c:'#d9a25f',on:true},
+ {g:'runko',n:'Tolpat ja yläpalkki',c:'#b97b3c',on:true},
+ {g:'kikkeri',n:'Kikkerin runko',c:'#cf9550',on:true},
+ {g:'tuet',n:'Nurjahdustuet',c:'#c98d4a',on:true},
+ {g:'lattia',n:'Lattiakehys',c:'#8a5a2b',on:true},
+ {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
+ {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
+document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
+
+const stage=document.getElementById('stage');
+if(!window.THREE||!THREE.OrbitControls){document.getElementById('load').textContent='3D-kirjasto ei latautunut. Lataa sivu uudelleen.';}
+else{
+const T=THREE;
+const scene=new T.Scene();
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+document.getElementById('load').remove();
+const camera=new T.PerspectiveCamera(35,1,10,60000);
+const controls=new T.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.495;controls.minDistance=800;controls.maxDistance=16000;
+scene.add(new T.HemisphereLight(0xffffff,0x8a7f70,0.75));
+const sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(2500,5000,4000);scene.add(sun);
+const fill=new T.DirectionalLight(0xffffff,0.25);fill.position.set(-3000,1500,-2000);scene.add(fill);
+const front=new T.DirectionalLight(0xffffff,0.55);front.position.set(1500,-400,6000);scene.add(front);
+const grid=new T.GridHelper(6000,30,0x888888,0x888888);grid.material.opacity=0.25;grid.material.transparent=true;grid.position.set(1120,0,700);scene.add(grid);
+
+const groups={};LAYERS.forEach(l=>{groups[l.g]=new T.Group();groups[l.g].visible=l.on;scene.add(groups[l.g]);});
+const COL={kaaret:0xd9a25f,runko:0xb97b3c,kikkeri:0xcf9550,tuet:0xc98d4a,lattia:0x8a5a2b,paneeli:0xead3a3,metal:0x555555};
+const pickables=[];
+const plyMats=[];
+function prismGeo(axis,prof,a0,a1){
+  let pr=prof.map(p=>new T.Vector2(p[0],p[1]));
+  if(T.ShapeUtils.isClockWise(pr))pr.reverse();
+  const to3=(u,v,w)=>axis==='x'?[w,v,u]:axis==='s'?[u,v,w]:[u,w,v];
+  const tris=T.ShapeUtils.triangulateShape(pr,[]);
+  const pos=[];
+  const put=(p,w)=>pos.push(...to3(p.x,p.y,w));
+  tris.forEach(t=>{put(pr[t[0]],a1);put(pr[t[1]],a1);put(pr[t[2]],a1);put(pr[t[2]],a0);put(pr[t[1]],a0);put(pr[t[0]],a0);});
+  for(let i=0;i<pr.length;i++){const p=pr[i],q=pr[(i+1)%pr.length];put(p,a0);put(q,a0);put(q,a1);put(p,a0);put(q,a1);put(p,a1);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;
+}
+function add(group,part,axis,prof,a0,a1,color){
+  const geo=prismGeo(axis,prof,a0,a1);
+  const mat=new T.MeshLambertMaterial({color,side:T.DoubleSide});
+  if(group==='paneeli')plyMats.push(mat);
+  const mesh=new T.Mesh(geo,mat);mesh.userData.part=part;
+  const edges=new T.LineSegments(new T.EdgesGeometry(geo,25),new T.LineBasicMaterial({color:0x3a2a18,transparent:true,opacity:0.45}));
+  groups[group].add(mesh,edges);pickables.push(mesh);return mesh;
+}
+const box=(x0,x1,s0,s1,z0,z1)=>['s',[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],s0,s1];
+function addBox(group,part,b,color){add(group,part,b[0],b[1],b[2],b[3],color);}
+
+const SN=0.57358,CS=0.81915,W=2240;
+const cx=k=>24+365.333*k;
+const F=(d,o=0)=>[d*SN-o*CS,200+d*CS+o*SN];
+const mx=x=>W-x;
+
+const RAF=[[-22,200],[-166,200],[-166,253],[1391,2477],[1496,2477],[1496,2368],[1467,2327],[1400,2327],[1400,2231]];
+for(let k=0;k<7;k++){const c=cx(k);add('kaaret','kaari','x',RAF,c-24,c+24,COL.kaaret);
+  addBox('kikkeri','pystytuki',box(c-24,c+24,-116,-18,48,152),COL.kikkeri);}
+add('paneeli','paneeli','x',[F(0),F(1220),F(1220,18),F(0,18)],0,W,COL.paneeli);
+add('paneeli','paneeli','x',[F(1220),F(2440),F(2440,18),F(1220,18)],0,W,COL.paneeli);
+addBox('paneeli','kikkerivaneri',box(0,1120,-18,0,0,200),COL.paneeli);
+addBox('paneeli','kikkerivaneri',box(1120,W,-18,0,0,200),COL.paneeli);
+addBox('kikkeri','vaakapalkki',box(0,W,-166,-18,152,200),COL.kikkeri);
+for(let k=0;k<6;k++)for(const d0 of[1196,2392])add('tuet','nurjahdus','x',[F(d0,18),F(d0+48,18),F(d0+48,116),F(d0,116)],cx(k)+24,cx(k+1)-24,COL.tuet);
+addBox('lattia','etutaka',box(0,W,-166,-18,0,48),COL.lattia);
+addBox('lattia','etutaka',box(0,W,1400,1548,0,48),COL.lattia);
+addBox('lattia','sivulattia',box(-148,0,-166,1548,0,48),COL.lattia);
+addBox('lattia','sivulattia',box(W,W+148,-166,1548,0,48),COL.lattia);
+const FRONT=[[-148,1150],[-148,1400],[0,1400],[0,1548],[250,1548]];
+const REAR=[[-148,-166],[250,-166],[250,-116],[0,-116],[0,134],[-148,134]];
+for(const P of[FRONT,REAR]){add('lattia','nurkka','z',P,48,66,COL.paneeli);add('lattia','nurkka','z',P.map(p=>[mx(p[0]),p[1]]),48,66,COL.paneeli);}
+addBox('runko','tolppa',box(-96,0,1400,1548,48,2477),COL.runko);
+addBox('runko','tolppa',box(W,W+96,1400,1548,48,2477),COL.runko);
+addBox('runko','ylapalkki',box(0,W,1400,1496,2178,2327),COL.runko);
+addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
+addBox('runko','tukipala',box(W-48,W,1400,1498,1978,2178),COL.kikkeri);
+addBox('patja','patja',box(-148,W+148,0,2548,48,248),0x3a6ea5);
+groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
+
+const boltGeo=new T.CylinderGeometry(6,6,172,14);boltGeo.rotateZ(Math.PI/2);
+const boltMat=new T.MeshLambertMaterial({color:COL.metal});
+for(const xc of[-24,W+24])for(const [s,z] of[[1420,2373],[1470,2433]]){const b=new T.Mesh(boltGeo,boltMat);b.position.set(xc,z,s);b.userData.part='pultti';groups.runko.add(b);pickables.push(b);}
+
+const COLS=[];for(let k=0;k<6;k++)COLS.push(128+365.333*k,285.333+365.333*k);
+const nutGeo=new T.CylinderGeometry(10,10,3,12);
+const nutMat=new T.MeshLambertMaterial({color:0x333333});
+const n=COLS.length*14;
+const nuts=new T.InstancedMesh(nutGeo,nutMat,n);
+const m4=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1);
+const qFace=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,-SN,CS));
+const qKick=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,0,1));
+let i=0;
+COLS.forEach(x=>{for(let j=0;j<12;j++){const [s,z]=F(100+200*j,-1.5);m4.compose(new T.Vector3(x,z,s),qFace,one);nuts.setMatrixAt(i++,m4);}
+  for(const z of[70,150]){m4.compose(new T.Vector3(x,z,1.5),qKick,one);nuts.setMatrixAt(i++,m4);}});
+nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
+
+const VIEWS={viisto:[5250,2400,5800],edesta:[1120,1400,7850],sivulta:[8100,1350,700],takaa:[-2700,2800,-4950]};
+const TARGET=new T.Vector3(1120,1150,700);
+controls.target.copy(TARGET);camera.position.set(...VIEWS.viisto);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tween=null;
+function go(v){const to=new T.Vector3(...VIEWS[v]);if(reduce){camera.position.copy(to);controls.target.copy(TARGET);return;}
+  tween={from:camera.position.clone(),tf:controls.target.clone(),to,t0:performance.now()};}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+
+LAYERS.forEach(l=>document.getElementById('ly-'+l.g).addEventListener('change',e=>{groups[l.g].visible=e.target.checked;}));
+document.getElementById('xray').addEventListener('change',e=>{plyMats.forEach(m=>{m.transparent=e.target.checked;m.opacity=e.target.checked?0.3:1;m.depthWrite=!e.target.checked;m.needsUpdate=true;});});
+
+const info=document.getElementById('info');
+const ray=new T.Raycaster(),ptr=new T.Vector2();
+let sel=null,down=null;
+function visibleObj(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);
+  const hit=ray.intersectObjects(pickables.filter(visibleObj),false)[0];
+  if(sel){sel.material.emissive&&sel.material.emissive.setHex(0);}
+  sel=null;
+  if(!hit){info.innerHTML='<b>Napauta osaa</b><span class="m">niin näet sen mitat.</span>';return;}
+  const o=hit.object;const p=PARTS.find(x=>x.id===o.userData.part);
+  if(o.material.emissive&&o!==nuts&&!o.isInstancedMesh){o.material=o.material.clone();o.material.emissive.setHex(0x5a1408);sel=o;}
+  info.innerHTML=p?`<b>${esc(p.n)}</b>${esc(p.m)}<br><span class="m">${esc(p.q)} kpl · ${esc(p.mat)}</span>`:'<b>Kaatumapatja</b><span class="m">Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.</span>';
+});
+
+document.getElementById('obj').addEventListener('click',async()=>{
+  let out='# Kiipeilyseina 35 astetta, mm, Y ylos\n',vi=1;
+  scene.traverse(o=>{
+    if(!o.isMesh||!visibleObj(o)||o.isInstancedMesh)return;
+    o.updateMatrixWorld();const pos=o.geometry.attributes.position;const v=new T.Vector3();
+    out+=`g ${o.userData.part||'osa'}\n`;
+    for(let k=0;k<pos.count;k++){v.fromBufferAttribute(pos,k).applyMatrix4(o.matrixWorld);out+=`v ${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.z.toFixed(1)}\n`;}
+    const idx=o.geometry.index;
+    if(idx){for(let k=0;k<idx.count;k+=3)out+=`f ${vi+idx.getX(k)} ${vi+idx.getX(k+1)} ${vi+idx.getX(k+2)}\n`;}
+    else{for(let k=0;k<pos.count;k+=3)out+=`f ${vi+k} ${vi+k+1} ${vi+k+2}\n`;}
+    vi+=pos.count;
+  });
+  const msg=document.getElementById('objmsg');
+  try{await navigator.clipboard.writeText(out);msg.textContent=`Kopioitu (${Math.round(out.length/1024)} kt). Liitä tekstieditoriin ja tallenna nimellä seina.obj.`;}
+  catch(err){msg.textContent='Kopiointi estettiin tässä näkymässä. Avaa sivu omassa välilehdessään ja yritä uudelleen.';}
+});
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+function loop(now){
+  if(tween){const t=Math.min(1,(now-tween.t0)/700),e=t<.5?2*t*t:1-(-2*t+2)**2/2;
+    camera.position.lerpVectors(tween.from,tween.to,e);controls.target.lerpVectors(tween.tf,TARGET,e);if(t>=1)tween=null;}
+  controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
