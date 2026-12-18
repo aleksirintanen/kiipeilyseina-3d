@@ -150,7 +150,7 @@ const LAYERS=[
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
- patja:{n:'Boulderpatja 10 cm',m:'Alkaa 50 cm kikkeristä ja jatkuu 1 m tolppien eteen. Pinta noin 100 mm, kikkeri 200 mm.',q:'1–2',mat:'yhteensä n. 2,4 × 2,05 m'}
+ patja:{n:'Boulderpatja 10 cm',m:'Alkaa 50 cm kikkeristä ja jatkuu 55 cm tolppien eteen, jotta ovi mahtuu aukeamaan. Pinta noin 100 mm, kikkeri 200 mm.',q:'1–2',mat:'yhteensä n. 2,4 × 1,6 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -276,7 +276,7 @@ function buildRoom(){
 function updateChecks(zc,sk,d0,hs,leaf,sR){
   const clear=Math.round(zc(1391)-2477);
   const toDoor=Math.round(d0-1548);
-  const padEnd=1548+1000;
+  const padEnd=1548+550;
   const toRail=Math.round(sR-padEnd);
   const doorPad=Math.round((hs-leaf)-padEnd);
   ceilMat.color.setHex(clear<0?0xc8371e:0xb0a89c);ceilMat.opacity=clear<0?0.4:0.22;
@@ -287,10 +287,10 @@ function updateChecks(zc,sk,d0,hs,leaf,sR){
   document.getElementById('checks').innerHTML=
     row('Katon vara yläkulmassa',(clear>0?'+':'')+clear,clear>=50,clear<0?'törmää':'')+
     row('Etureunasta oven karmiin',toDoor,toDoor>=0)+
-    row('Patjan (1 m) reunasta kaiteeseen',toRail,toRail>=300)+
+    row('Patjan reunasta kaiteeseen',toRail,toRail>=300)+
     row('Oven kääntöalan ja patjan väli',doorPad,doorPad>=0,doorPad<0?'ovi osuu patjaan':'');
 }
-addBox('patja','patja',box(-148,W,500,2548,0,100),0x3a6ea5);
+addBox('patja','patja',box(-148,W,500,2098,0,100),0x3a6ea5);
 groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
 
 const boltGeo=new T.CylinderGeometry(6,6,172,14);boltGeo.rotateZ(Math.PI/2);
@@ -383,7 +383,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(!hit){info.innerHTML='<b>Napauta osaa</b><span class="m">niin näet sen mitat.</span>';return;}
   const o=hit.object;const p=PARTS.find(x=>x.id===o.userData.part)||EXTRA[o.userData.part];
   if(o.material.emissive&&o!==nuts&&!o.isInstancedMesh){o.material=o.material.clone();o.material.emissive.setHex(0x5a1408);sel=o;}
-  info.innerHTML=p?`<b>${esc(p.n)}</b>${esc(p.m)}<br><span class="m">${esc(p.q)} kpl · ${esc(p.mat)}</span>`:'<b>Kaatumapatja</b><span class="m">Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.</span>';
+  info.innerHTML=p?`<b>${esc(p.n)}</b>${esc(p.m)}<br><span class="m">${esc(p.q)} kpl · ${esc(p.mat)}</span>`:'<b>Kaatumapatja</b><span class="m">Kolmion alla ja 55 cm tolppien eteen.</span>';
 });
 
 document.getElementById('obj').addEventListener('click',async()=>{
