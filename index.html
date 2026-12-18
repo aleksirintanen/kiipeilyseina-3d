@@ -27,6 +27,15 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;grid-templa
 button{font:600 14px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mute)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sl{justify-content:space-between;min-height:28px;margin-top:4px}
+.sl output{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px;margin:0}
+#checks{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:10px 0 0;font-size:14px}
+#checks dt{color:var(--mute)}
+#checks dd{margin:0;font-weight:600;text-align:right}
+#checks small{display:block;font-weight:400}
+.bad{color:var(--acc)}.ok{color:light-dark(#1f7a3a,#6fd08c)}
+.rl{position:absolute;transform:translate(-50%,-50%);font:600 12px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .dim{position:absolute;transform:translate(-50%,-50%);font:600 13px Archivo,system-ui,sans-serif;color:#fff;background:#c8371e;padding:2px 7px;border-radius:6px;pointer-events:none;white-space:nowrap}
 #info{grid-column:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;min-height:74px}
 aside{grid-row:1 / span 2;grid-column:2}
@@ -74,10 +83,20 @@ tr:last-child td{border-bottom:0}
       <button data-v="edesta">Edestä</button>
       <button data-v="sivulta">Sivulta</button>
       <button data-v="takaa">Takaa</button>
+      <button data-v="ylhaalta">Ylhäältä</button>
     </div>
   </div>
   <div id="info"><b>Napauta osaa</b><span class="m">niin näet sen mitat. Vedä kääntääksesi, nipistä tai rullaa zoomataksesi.</span></div>
   <aside>
+    <div class="box">
+      <h2>Sijoitus huoneessa</h2>
+      <label class="sl" for="gap">Takareunasta polvimuuriin <output id="gapv">800 mm</output></label>
+      <input type="range" id="gap" min="300" max="1600" step="10" value="800">
+      <label class="sl" for="hc">Katon korkeus kaiteen kohdalla <output id="hv">3,50 m</output></label>
+      <input type="range" id="hc" min="3000" max="4200" step="50" value="3500">
+      <dl id="checks"></dl>
+      <p class="note">Oletus: katto nousee tasaisesti polvimuurin 0,8 metristä kaiteen kohdalle. Polvimuurista kaiteeseen 4,2 m, oikea seinä 2,8 m oveen, ovi 1 m.</p>
+    </div>
     <div class="box">
       <h2>Näytä osat</h2>
       <div id="layers"></div>
@@ -126,11 +145,10 @@ const LAYERS=[
  {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
  {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
  {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true},
- {g:'seina',n:'Huoneen seinä',c:'#9a9a9a',on:true}
+ {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
- patja:{n:'Kaatumapatja',m:'Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.',q:'1',mat:'vähintään 2,4 × 2,7 m'},
- huoneseina:{n:'Huoneen seinä',m:'Rako paneelin reunasta seinään 15 mm. Tolppa tai yläpalkki kiinnitetään seinään kulmaraudoilla.',q:'–',mat:'olemassa oleva seinä'}
+ patja:{n:'Kaatumapatja',m:'Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.',q:'1',mat:'vähintään 2,4 × 2,7 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -152,7 +170,7 @@ scene.add(new T.HemisphereLight(0xffffff,0x8a7f70,0.75));
 const sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(2500,5000,4000);scene.add(sun);
 const fill=new T.DirectionalLight(0xffffff,0.25);fill.position.set(-3000,1500,-2000);scene.add(fill);
 const front=new T.DirectionalLight(0xffffff,0.55);front.position.set(1500,-400,6000);scene.add(front);
-const grid=new T.GridHelper(6000,30,0x888888,0x888888);grid.material.opacity=0.25;grid.material.transparent=true;grid.position.set(1120,0,700);scene.add(grid);
+const grid=new T.GridHelper(6000,30,0x888888,0x888888);grid.material.opacity=0.25;grid.material.transparent=true;grid.position.set(600,0,1000);scene.add(grid);
 
 const groups={};LAYERS.forEach(l=>{groups[l.g]=new T.Group();groups[l.g].visible=l.on;scene.add(groups[l.g]);});
 const COL={kaaret:0xd9a25f,runko:0xb97b3c,kikkeri:0xcf9550,tuet:0xc98d4a,lattia:0x8a5a2b,paneeli:0xead3a3,metal:0x555555};
@@ -210,8 +228,62 @@ addBox('runko','tolppa',box(W-144,W-48,1400,1548,48,2477),COL.runko);
 addBox('runko','ylapalkki',box(0,W-144,1400,1496,2178,2327),COL.runko);
 addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
 addBox('runko','tukipala',box(W-192,W-144,1400,1498,1978,2178),COL.kikkeri);
-addBox('seina','huoneseina',box(W+15,W+115,-500,2700,0,2800),0x9a9a9a);
-groups.seina.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.18:0.3;o.material.depthWrite=false;});
+const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:2800,door:1000,left:2300};
+const room=groups.seina,roomLabels=[];
+let gap=800,Hc=3500,ceilMat=null;
+function rmesh(axis,prof,a0,a1,color,op){
+  const geo=prismGeo(axis,prof,a0,a1);
+  const mat=new T.MeshLambertMaterial({color,side:T.DoubleSide,transparent:true,opacity:op,depthWrite:false});
+  room.add(new T.Mesh(geo,mat),new T.LineSegments(new T.EdgesGeometry(geo,25),new T.LineBasicMaterial({color:0x777777,transparent:true,opacity:0.4})));
+  return mat;
+}
+function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl';el.textContent=txt;stage.appendChild(el);roomLabels.push({p:new T.Vector3(x,z,s),el});}
+function buildRoom(){
+  while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
+  roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
+  const {w0,w1}=ROOM,sk=-166-gap,sR=sk+ROOM.depth,k=(Hc-ROOM.knee)/ROOM.depth,zc=s=>ROOM.knee+(s-sk)*k;
+  const GREY=0x9a9a9a;
+  rmesh('s',[[w0,-20],[w1,-20],[w1,0],[w0,0]],sk,sR,0xa59a8a,0.16);
+  rmesh('s',[[w0-100,0],[w1+100,0],[w1+100,ROOM.knee],[w0-100,ROOM.knee]],sk-100,sk,GREY,0.3);
+  const piece=(xa,xb,s0,s1)=>rmesh('x',[[s0,0],[s1,0],[s1,zc(s1)],[s0,zc(s0)]],xa,xb,GREY,0.16);
+  const d0=sk+ROOM.right,d1=d0+ROOM.door;
+  piece(w1,w1+100,sk,d0);
+  rmesh('x',[[d0,2100],[d1,2100],[d1,zc(d1)],[d0,zc(d0)]],w1,w1+100,GREY,0.16);
+  piece(w1,w1+100,d1,sR);
+  piece(w0-100,w0,sk,sk+ROOM.left);
+  ceilMat=rmesh('x',[[sk,ROOM.knee],[sR,Hc],[sR,Hc+40],[sk,ROOM.knee+40]],w0-100,w1+100,0xb0a89c,0.22);
+  rmesh('s',[[w0,950],[w1,950],[w1,1000],[w0,1000]],sR,sR+50,0x6b6b6b,0.8);
+  for(let x=w0+60;x<w1;x+=150)rmesh('s',[[x,0],[x+20,0],[x+20,950],[x,950]],sR+15,sR+35,0x6b6b6b,0.6);
+  const hs=d1-50,leaf=900;
+  rmesh('s',[[w1-leaf,0],[w1,0],[w1,2050],[w1-leaf,2050]],hs-40,hs,0x8c7a62,0.3);
+  const arc=[];for(let a=0;a<90;a+=5){const r1=a*Math.PI/180,r2=(a+5)*Math.PI/180;
+    arc.push(new T.Vector3(w1-leaf*Math.sin(r1),3,hs-leaf*Math.cos(r1)),new T.Vector3(w1-leaf*Math.sin(r2),3,hs-leaf*Math.cos(r2)));}
+  room.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(arc),new T.LineBasicMaterial({color:0x8c7a62})));
+  const gx=-750;
+  room.add(new T.LineSegments(new T.BufferGeometry().setFromPoints([V3(gx,sk,5),V3(gx,-166,5),V3(gx-40,sk,5),V3(gx+40,sk,5),V3(gx-40,-166,5),V3(gx+40,-166,5)]),new T.LineBasicMaterial({color:0xc8371e})));
+  rlab(gx,(sk-166)/2,5,`${gap} mm`);
+  rlab(600,sk-50,ROOM.knee+120,'Polvimuuri 0,8 m');
+  rlab(600,sR+25,1150,'Kaide');
+  rlab(w1-450,hs-20,2250,'Ovi 1 m');
+  rlab(600,sR-200,zc(sR-200)-150,`Katto ${(Hc/1000).toFixed(2).replace('.',',')} m`);
+  updateChecks(zc,sk,d0,hs,leaf,sR);
+}
+function updateChecks(zc,sk,d0,hs,leaf,sR){
+  const clear=Math.round(zc(1391)-2477);
+  const toDoor=Math.round(d0-1548);
+  const padEnd=1548+1000;
+  const toRail=Math.round(sR-padEnd);
+  const doorPad=Math.round((hs-leaf)-padEnd);
+  ceilMat.color.setHex(clear<0?0xc8371e:0xb0a89c);ceilMat.opacity=clear<0?0.4:0.22;
+  const row=(t,v,ok,msg)=>`<dt>${t}</dt><dd class="${ok?'ok':'bad'}">${v} mm${msg?` <small>${msg}</small>`:''}</dd>`;
+  document.getElementById('gapv').textContent=`${gap} mm`;
+  document.getElementById('hv').textContent=`${(Hc/1000).toFixed(2).replace('.',',')} m`;
+  document.getElementById('checks').innerHTML=
+    row('Katon vara yläkulmassa',(clear>0?'+':'')+clear,clear>=50,clear<0?'törmää':'')+
+    row('Etureunasta oven karmiin',toDoor,toDoor>=0)+
+    row('Patjan (1 m) reunasta kaiteeseen',toRail,toRail>=300)+
+    row('Oven kääntöalan ja patjan väli',doorPad,doorPad>=0,doorPad<0?'ovi osuu patjaan':'');
+}
 addBox('patja','patja',box(-148,W+148,0,2548,48,248),0x3a6ea5);
 groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
 
@@ -261,17 +333,22 @@ ext(V3(-148,1548,0),V3(-148,sf+60,0));ext(V3(W,1548,0),V3(W,sf+60,0));
 groups.mitat.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(dimPts),new T.LineBasicMaterial({color:0xc8371e})),
   new T.LineSegments(new T.BufferGeometry().setFromPoints(extPts),new T.LineBasicMaterial({color:0xc8371e,transparent:true,opacity:0.45})));
 function placeLabels(){
-  const show=groups.mitat.visible,w=stage.clientWidth,h=stage.clientHeight;
-  labels.forEach(({p,el})=>{
+  const w=stage.clientWidth,h=stage.clientHeight;
+  const put=(arr,show)=>arr.forEach(({p,el})=>{
     if(!show){el.style.display='none';return;}
     const v=p.clone().project(camera);
     if(v.z>1){el.style.display='none';return;}
     el.style.display='';el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px';
   });
+  put(labels,groups.mitat.visible);put(roomLabels,groups.seina.visible);
 }
+buildRoom();
+const gapIn=document.getElementById('gap'),hcIn=document.getElementById('hc');
+gapIn.addEventListener('input',()=>{gap=+gapIn.value;buildRoom();});
+hcIn.addEventListener('input',()=>{Hc=+hcIn.value;buildRoom();});
 
-const VIEWS={viisto:[-3460,2600,6300],edesta:[1120,1450,8500],sivulta:[-6560,1400,700],takaa:[-3000,3000,-5400]};
-const TARGET=new T.Vector3(1120,1150,700);
+const VIEWS={viisto:[-4200,4300,8600],edesta:[700,1700,9800],sivulta:[-7800,1800,1000],takaa:[-3200,4200,-5600],ylhaalta:[600,10500,1010]};
+const TARGET=new T.Vector3(600,1200,1000);
 controls.target.copy(TARGET);camera.position.set(...VIEWS.viisto);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tween=null;
@@ -304,7 +381,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 document.getElementById('obj').addEventListener('click',async()=>{
   let out='# Kiipeilyseina 35 astetta, mm, Y ylos\n',vi=1;
   scene.traverse(o=>{
-    if(!o.isMesh||!visibleObj(o)||o.isInstancedMesh||o.userData.part==='huoneseina')return;
+    if(!o.isMesh||!visibleObj(o)||o.isInstancedMesh||o.parent===groups.seina)return;
     o.updateMatrixWorld();const pos=o.geometry.attributes.position;const v=new T.Vector3();
     out+=`g ${o.userData.part||'osa'}\n`;
     for(let k=0;k<pos.count;k++){v.fromBufferAttribute(pos,k).applyMatrix4(o.matrixWorld);out+=`v ${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.z.toFixed(1)}\n`;}
