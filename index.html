@@ -150,7 +150,7 @@ const LAYERS=[
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
- patja:{n:'Boulderpatja 10 cm',m:'Lattialla lattiakehyksen sisällä, kolmion alla ja vähintään 1 m tolppien eteen. Pinta noin 100 mm, kikkeri 200 mm.',q:'1–2',mat:'yhteensä n. 2,3 × 2,6 m'}
+ patja:{n:'Boulderpatja 10 cm',m:'Alkaa 50 cm kikkeristä ja jatkuu 1 m tolppien eteen. Pinta noin 100 mm, kikkeri 200 mm.',q:'1–2',mat:'yhteensä n. 2,4 × 2,05 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -290,7 +290,7 @@ function updateChecks(zc,sk,d0,hs,leaf,sR){
     row('Patjan (1 m) reunasta kaiteeseen',toRail,toRail>=300)+
     row('Oven kääntöalan ja patjan väli',doorPad,doorPad>=0,doorPad<0?'ovi osuu patjaan':'');
 }
-addBox('patja','patja',box(-148,W,0,2548,0,100),0x3a6ea5);
+addBox('patja','patja',box(-148,W,500,2548,0,100),0x3a6ea5);
 groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
 
 const boltGeo=new T.CylinderGeometry(6,6,172,14);boltGeo.rotateZ(Math.PI/2);
