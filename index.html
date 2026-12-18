@@ -97,7 +97,7 @@ tr:last-child td{border-bottom:0}
       <label class="sl" for="hc">Katon korkein kohta <output id="hv">3,50 m</output></label>
       <input type="range" id="hc" min="3000" max="4200" step="50" value="3500">
       <dl id="checks"></dl>
-      <p class="note">Katto nousee polvimuurin 0,8 metristä annetussa kulmassa korkeimpaan kohtaan ja jatkuu siitä vaakasuorana. Polvimuurista kaiteeseen 4,2 m, oven listaan 3,1 m, ovi listoineen 1 m, sarana kaiteen puolella.</p>
+      <p class="note">Katto nousee polvimuurin 0,8 metristä annetussa kulmassa korkeimpaan kohtaan ja jatkuu siitä vaakasuorana. Polvimuurista kaiteeseen 4,2 m ja oven listaan 3,1 m. Oviaukko 81 cm, saranapuolen reuna 13 cm kaiteesta.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -230,7 +230,7 @@ addBox('runko','tolppa',box(W-144,W-48,1400,1548,48,2477),COL.runko);
 addBox('runko','ylapalkki',box(0,W-144,1400,1496,2178,2327),COL.runko);
 addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
 addBox('runko','tukipala',box(W-192,W-144,1400,1498,1978,2178),COL.kikkeri);
-const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:3100,door:1000,left:2300};
+const ROOM={w0:W+15-3300,w1:W+15,depth:4200,knee:800,right:3100,door0:3260,door1:4070,left:2300};
 const room=groups.seina,roomLabels=[];
 let gap=1000,Hc=3500,ang=33.5,ceilMat=null;
 function rmesh(axis,prof,a0,a1,color,op){
@@ -250,16 +250,16 @@ function buildRoom(){
   rmesh('s',[[w0,-20],[w1,-20],[w1,0],[w0,0]],sk,sR,0xa59a8a,0.16);
   rmesh('s',[[w0-100,0],[w1+100,0],[w1+100,ROOM.knee],[w0-100,ROOM.knee]],sk-100,sk,GREY,0.3);
   const piece=(xa,xb,s0,s1)=>rmesh('x',[[s0,0],[s1,0],...tops(s0,s1)],xa,xb,GREY,0.16);
-  const d0=sk+ROOM.right,d1=d0+ROOM.door;
-  piece(w1,w1+100,sk,d0);
-  rmesh('x',[[d0,2100],[d1,2100],...tops(d0,d1)],w1,w1+100,GREY,0.16);
-  piece(w1,w1+100,d1,sR);
+  const d0=sk+ROOM.right,o0=sk+ROOM.door0,o1=sk+ROOM.door1;
+  piece(w1,w1+100,sk,o0);
+  rmesh('x',[[o0,2100],[o1,2100],...tops(o0,o1)],w1,w1+100,GREY,0.16);
+  piece(w1,w1+100,o1,sR);
   piece(w0-100,w0,sk,sk+ROOM.left);
   const low=[[sk,ROOM.knee],...(sf<sR?[[sf,Hc]]:[]),[sR,zc(sR)]];
   ceilMat=rmesh('x',[...low,...low.slice().reverse().map(p=>[p[0],p[1]+40])],w0-100,w1+100,0xb0a89c,0.22);
   rmesh('s',[[w0,950],[w1,950],[w1,1000],[w0,1000]],sR,sR+50,0x6b6b6b,0.8);
   for(let x=w0+60;x<w1;x+=150)rmesh('s',[[x,0],[x+20,0],[x+20,950],[x,950]],sR+15,sR+35,0x6b6b6b,0.6);
-  const hs=d1-50,leaf=900;
+  const hs=o1,leaf=o1-o0;
   rmesh('s',[[w1-leaf,0],[w1,0],[w1,2050],[w1-leaf,2050]],hs-40,hs,0x8c7a62,0.3);
   const arc=[];for(let a=0;a<90;a+=5){const r1=a*Math.PI/180,r2=(a+5)*Math.PI/180;
     arc.push(new T.Vector3(w1-leaf*Math.sin(r1),3,hs-leaf*Math.cos(r1)),new T.Vector3(w1-leaf*Math.sin(r2),3,hs-leaf*Math.cos(r2)));}
@@ -269,7 +269,7 @@ function buildRoom(){
   rlab(gx,(sk-166)/2,5,`${gap} mm`);
   rlab(600,sk-50,ROOM.knee+120,'Polvimuuri 0,8 m');
   rlab(600,sR+25,1150,'Kaide');
-  rlab(w1-450,hs-20,2250,'Ovi 1 m');
+  rlab(w1-450,hs-20,2250,'Ovi 81 cm');
   rlab(600,sR-200,zc(sR-200)-150,`Katto ${(Hc/1000).toFixed(2).replace('.',',')} m`);
   updateChecks(zc,sk,d0,hs,leaf,sR);
 }
