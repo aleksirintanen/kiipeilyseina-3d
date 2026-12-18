@@ -59,7 +59,7 @@ tr:last-child td{border-bottom:0}
     <p class="sub">Itsestään seisova kolmiorunko, C24-puu ja 18 mm koivuvaneri. Mitat millimetreinä.</p>
   </div>
   <div class="figs">
-    <div><b>2536</b><span>leveys (paneeli 2240)</span></div>
+    <div><b>2388</b><span>leveys (paneeli 2240)</span></div>
     <div><b>35°</b><span>kaltevuus pystystä</span></div>
     <div><b>1714</b><span>syvyys</span></div>
     <div><b>2476</b><span>korkeus</span></div>
@@ -102,18 +102,18 @@ tr:last-child td{border-bottom:0}
 {
 const PARTS=[
  {id:'kaari',n:'Kaari',q:'7',m:'48×148, aihio 2850, valmis n. 2820',mat:'C24',g:'kaaret'},
- {id:'tolppa',n:'Tolppa, 2 lautaa laminoituna',q:'2 (4 lautaa)',m:'96×148×2428',mat:'C24',g:'runko'},
- {id:'ylapalkki',n:'Yläpalkki, 2 lautaa laminoituna, tolppien välissä',q:'1 (2 lautaa)',m:'96×148×2240',mat:'C24',g:'runko'},
+ {id:'tolppa',n:'Tolppa, 2 lautaa laminoituna. Vasen paneelin ulkopuolella, oikea (seinän puoli) reunakaaren sisäkyljessä.',q:'2 (4 lautaa)',m:'96×148×2428',mat:'C24',g:'runko'},
+ {id:'ylapalkki',n:'Yläpalkki, 2 lautaa laminoituna, tolppien välissä',q:'1 (2 lautaa)',m:'96×148×2096',mat:'C24',g:'runko'},
  {id:'tukipala',n:'Yläpalkin tukipala tolpan kyljessä',q:'2',m:'48×98×200',mat:'C24',g:'runko'},
  {id:'pultti',n:'Pultti, reunakaari tolppaan',q:'4',m:'M12×180, aluslevyt ja lukkomutteri',mat:'kuumasinkitty',g:'runko'},
- {id:'sivulattia',n:'Sivulattiapalkki, lappeellaan',q:'2',m:'48×148×1714',mat:'C24',g:'lattia'},
- {id:'etutaka',n:'Etu- ja takalattiapalkki, lappeellaan',q:'2',m:'48×148×2240',mat:'C24',g:'lattia'},
- {id:'nurkka',n:'Nurkkalevy lattiakehyksen päällä',q:'4',m:'18, n. 400×400',mat:'vaneri tai OSB',g:'lattia'},
+ {id:'sivulattia',n:'Sivulattiapalkki, lappeellaan. Oikea paneelin reunan alla.',q:'2',m:'48×148×1714',mat:'C24',g:'lattia'},
+ {id:'etutaka',n:'Etu- ja takalattiapalkki, lappeellaan',q:'2',m:'48×148×2092',mat:'C24',g:'lattia'},
+ {id:'nurkka',n:'Nurkkalevy lattiakehyksen päällä',q:'4',m:'18, n. 400×400 (seinän puolen takanurkassa 400×50)',mat:'vaneri tai OSB',g:'lattia'},
  {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:'48×148×2240',mat:'C24',g:'kikkeri'},
  {id:'pystytuki',n:'Kikkerin pystytuki',q:'7',m:'48×98×104',mat:'C24',g:'kikkeri'},
  {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä',q:'12',m:'48×98×317',mat:'C24',g:'tuet'},
  {id:'paneeli',n:'Paneelivaneri',q:'2',m:'18×1220×2240',mat:'koivu BB/WG',g:'paneeli'},
- {id:'kikkerivaneri',n:'Kikkerivaneri',q:'2',m:'18×200×1120',mat:'koivu BB/WG',g:'paneeli'},
+ {id:'kikkerivaneri',n:'Kikkerivaneri. Oikeaan palaan lovi 148×48 sivulattiapalkin kohdalle.',q:'2',m:'18×200×1120',mat:'koivu BB/WG',g:'paneeli'},
  {id:'tmutteri',n:'T-mutteri',q:'168',m:'M10, 12×12 paneeliin, 12×2 kikkeriin',mat:'teräs',g:'tmutterit'}
 ];
 const LAYERS=[
@@ -125,8 +125,13 @@ const LAYERS=[
  {g:'lattia',n:'Lattiakehys',c:'#8a5a2b',on:true},
  {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
  {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
- {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true}
+ {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true},
+ {g:'seina',n:'Huoneen seinä',c:'#9a9a9a',on:true}
 ];
+const EXTRA={
+ patja:{n:'Kaatumapatja',m:'Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.',q:'1',mat:'vähintään 2,4 × 2,7 m'},
+ huoneseina:{n:'Huoneen seinä',m:'Rako paneelin reunasta seinään 15 mm. Tolppa tai yläpalkki kiinnitetään seinään kulmaraudoilla.',q:'–',mat:'olemassa oleva seinä'}
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
 document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
@@ -186,27 +191,33 @@ for(let k=0;k<7;k++){const c=cx(k);add('kaaret','kaari','x',RAF,c-24,c+24,COL.ka
 add('paneeli','paneeli','x',[F(0),F(1220),F(1220,18),F(0,18)],0,W,COL.paneeli);
 add('paneeli','paneeli','x',[F(1220),F(2440),F(2440,18),F(1220,18)],0,W,COL.paneeli);
 addBox('paneeli','kikkerivaneri',box(0,1120,-18,0,0,200),COL.paneeli);
-addBox('paneeli','kikkerivaneri',box(1120,W,-18,0,0,200),COL.paneeli);
+add('paneeli','kikkerivaneri','s',[[1120,0],[W-148,0],[W-148,48],[W,48],[W,200],[1120,200]],-18,0,COL.paneeli);
 addBox('kikkeri','vaakapalkki',box(0,W,-166,-18,152,200),COL.kikkeri);
 for(let k=0;k<6;k++)for(const d0 of[1196,2392])add('tuet','nurjahdus','x',[F(d0,18),F(d0+48,18),F(d0+48,116),F(d0,116)],cx(k)+24,cx(k+1)-24,COL.tuet);
-addBox('lattia','etutaka',box(0,W,-166,-18,0,48),COL.lattia);
-addBox('lattia','etutaka',box(0,W,1400,1548,0,48),COL.lattia);
+addBox('lattia','etutaka',box(0,W-148,-166,-18,0,48),COL.lattia);
+addBox('lattia','etutaka',box(0,W-148,1400,1548,0,48),COL.lattia);
 addBox('lattia','sivulattia',box(-148,0,-166,1548,0,48),COL.lattia);
-addBox('lattia','sivulattia',box(W,W+148,-166,1548,0,48),COL.lattia);
-const FRONT=[[-148,1150],[-148,1400],[0,1400],[0,1548],[250,1548]];
-const REAR=[[-148,-166],[250,-166],[250,-116],[0,-116],[0,134],[-148,134]];
-for(const P of[FRONT,REAR]){add('lattia','nurkka','z',P,48,66,COL.paneeli);add('lattia','nurkka','z',P.map(p=>[mx(p[0]),p[1]]),48,66,COL.paneeli);}
+addBox('lattia','sivulattia',box(W-148,W,-166,1548,0,48),COL.lattia);
+const NURKAT=[
+ [[-148,1150],[-148,1400],[0,1400],[0,1548],[250,1548]],
+ [[-148,-166],[250,-166],[250,-116],[0,-116],[0,134],[-148,134]],
+ [[0,1150],[0,1400],[148,1400],[148,1548],[400,1548]].map(p=>[mx(p[0]),p[1]]),
+ [[0,-166],[400,-166],[400,-116],[0,-116]].map(p=>[mx(p[0]),p[1]])
+];
+NURKAT.forEach(P=>add('lattia','nurkka','z',P,48,66,COL.paneeli));
 addBox('runko','tolppa',box(-96,0,1400,1548,48,2477),COL.runko);
-addBox('runko','tolppa',box(W,W+96,1400,1548,48,2477),COL.runko);
-addBox('runko','ylapalkki',box(0,W,1400,1496,2178,2327),COL.runko);
+addBox('runko','tolppa',box(W-144,W-48,1400,1548,48,2477),COL.runko);
+addBox('runko','ylapalkki',box(0,W-144,1400,1496,2178,2327),COL.runko);
 addBox('runko','tukipala',box(0,48,1400,1498,1978,2178),COL.kikkeri);
-addBox('runko','tukipala',box(W-48,W,1400,1498,1978,2178),COL.kikkeri);
+addBox('runko','tukipala',box(W-192,W-144,1400,1498,1978,2178),COL.kikkeri);
+addBox('seina','huoneseina',box(W+15,W+115,-500,2700,0,2800),0x9a9a9a);
+groups.seina.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.18:0.3;o.material.depthWrite=false;});
 addBox('patja','patja',box(-148,W+148,0,2548,48,248),0x3a6ea5);
 groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity=o.isMesh?0.35:0.2;});
 
 const boltGeo=new T.CylinderGeometry(6,6,172,14);boltGeo.rotateZ(Math.PI/2);
 const boltMat=new T.MeshLambertMaterial({color:COL.metal});
-for(const xc of[-24,W+24])for(const [s,z] of[[1420,2373],[1470,2433]]){const b=new T.Mesh(boltGeo,boltMat);b.position.set(xc,z,s);b.userData.part='pultti';groups.runko.add(b);pickables.push(b);}
+for(const xc of[-24,W-72])for(const [s,z] of[[1420,2373],[1470,2433]]){const b=new T.Mesh(boltGeo,boltMat);b.position.set(xc,z,s);b.userData.part='pultti';groups.runko.add(b);pickables.push(b);}
 
 const COLS=[];for(let k=0;k<6;k++)COLS.push(128+365.333*k,285.333+365.333*k);
 const nutGeo=new T.CylinderGeometry(10,10,3,12);
@@ -226,13 +237,13 @@ const dimPts=[],extPts=[],labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
 function dim(a,b,txt,tk){dimPts.push(a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk));lab(a.clone().add(b).multiplyScalar(0.5),txt);}
 function ext(a,b){extPts.push(a,b);}
-const X0=W+96+300,TXZ=V3(40,0,40),TXS=V3(40,40,0),TSZ=V3(0,40,40);
+const X0=-148-300,TXZ=V3(40,0,40),TXS=V3(40,40,0),TSZ=V3(0,40,40);
 dim(V3(X0,1548,0),V3(X0,1548,2477),'2476',TXZ);
-ext(V3(W+96,1548,2477),V3(X0+60,1548,2477));ext(V3(W+148,1548,0),V3(X0+60,1548,0));
+ext(V3(-96,1548,2477),V3(X0-60,1548,2477));ext(V3(-148,1548,0),V3(X0-60,1548,0));
 dim(V3(X0,-166,0),V3(X0,1548,0),'1714',TXS);
-ext(V3(W+148,-166,0),V3(X0+60,-166,0));
+ext(V3(-148,-166,0),V3(X0-60,-166,0));
 dim(V3(X0,0,0),V3(X0,0,200),'200',TXZ);
-ext(V3(W,0,200),V3(X0+60,0,200));
+ext(V3(0,0,200),V3(X0-60,0,200));
 const Fm=(d,o)=>{const [s,z]=F(d,o);return V3(X0,s,z);};
 dim(Fm(0,-250),Fm(2440,-250),'2440',TSZ);
 ext(Fm(0,-40),Fm(0,-310));ext(Fm(2440,-40),Fm(2440,-310));
@@ -245,8 +256,8 @@ const zt=2477+250;
 dim(V3(0,1448,zt),V3(W,1448,zt),'2240 paneeli',TXZ);
 ext(V3(0,1448,2477),V3(0,1448,zt+60));ext(V3(W,1448,2477),V3(W,1448,zt+60));
 const sf=1548+350;
-dim(V3(-148,sf,0),V3(W+148,sf,0),'2536',TXS);
-ext(V3(-148,1548,0),V3(-148,sf+60,0));ext(V3(W+148,1548,0),V3(W+148,sf+60,0));
+dim(V3(-148,sf,0),V3(W,sf,0),'2388',TXS);
+ext(V3(-148,1548,0),V3(-148,sf+60,0));ext(V3(W,1548,0),V3(W,sf+60,0));
 groups.mitat.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(dimPts),new T.LineBasicMaterial({color:0xc8371e})),
   new T.LineSegments(new T.BufferGeometry().setFromPoints(extPts),new T.LineBasicMaterial({color:0xc8371e,transparent:true,opacity:0.45})));
 function placeLabels(){
@@ -259,7 +270,7 @@ function placeLabels(){
   });
 }
 
-const VIEWS={viisto:[5700,2600,6300],edesta:[1120,1450,8500],sivulta:[8800,1400,700],takaa:[-3000,3000,-5400]};
+const VIEWS={viisto:[-3460,2600,6300],edesta:[1120,1450,8500],sivulta:[-6560,1400,700],takaa:[-3000,3000,-5400]};
 const TARGET=new T.Vector3(1120,1150,700);
 controls.target.copy(TARGET);camera.position.set(...VIEWS.viisto);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -285,7 +296,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(sel){sel.material.emissive&&sel.material.emissive.setHex(0);}
   sel=null;
   if(!hit){info.innerHTML='<b>Napauta osaa</b><span class="m">niin näet sen mitat.</span>';return;}
-  const o=hit.object;const p=PARTS.find(x=>x.id===o.userData.part);
+  const o=hit.object;const p=PARTS.find(x=>x.id===o.userData.part)||EXTRA[o.userData.part];
   if(o.material.emissive&&o!==nuts&&!o.isInstancedMesh){o.material=o.material.clone();o.material.emissive.setHex(0x5a1408);sel=o;}
   info.innerHTML=p?`<b>${esc(p.n)}</b>${esc(p.m)}<br><span class="m">${esc(p.q)} kpl · ${esc(p.mat)}</span>`:'<b>Kaatumapatja</b><span class="m">Peittää kolmion sisäpuolen ja vähintään 1 m tolppien eteen.</span>';
 });
@@ -293,7 +304,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 document.getElementById('obj').addEventListener('click',async()=>{
   let out='# Kiipeilyseina 35 astetta, mm, Y ylos\n',vi=1;
   scene.traverse(o=>{
-    if(!o.isMesh||!visibleObj(o)||o.isInstancedMesh)return;
+    if(!o.isMesh||!visibleObj(o)||o.isInstancedMesh||o.userData.part==='huoneseina')return;
     o.updateMatrixWorld();const pos=o.geometry.attributes.position;const v=new T.Vector3();
     out+=`g ${o.userData.part||'osa'}\n`;
     for(let k=0;k<pos.count;k++){v.fromBufferAttribute(pos,k).applyMatrix4(o.matrixWorld);out+=`v ${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.z.toFixed(1)}\n`;}
