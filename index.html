@@ -88,6 +88,10 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
         <button data-a="35" aria-pressed="true">35°</button><button data-a="40" aria-pressed="false">40°</button><button data-a="45" aria-pressed="false">45°</button>
       </div>
+      <h2 style="margin-top:14px">Paneelin vanerilevyt</h2>
+      <div class="seg" id="levs" role="group" aria-label="Vanerilevyjä paneeliin">
+        <button data-l="2" aria-pressed="false">2 levyä</button><button data-l="3" aria-pressed="true">3 levyä</button>
+      </div>
       <p class="note" id="cfgnote"></p>
     </div>
     <div class="box">
@@ -188,7 +192,7 @@ function addBox(group,part,b,color){add(group,part,b[0],b[1],b[2],b[3],color);}
 
 const W=2240,V3=(x,s,z)=>new T.Vector3(x,z,s);
 const CFG={35:{L:2650,h:98,gap:1000},40:{L:2850,h:148,gap:950},45:{L:3050,h:148,gap:650}};
-let deg=35,GEO=null,nuts=null,sel=null;
+let deg=35,lev=3,GEO=null,nuts=null,sel=null;
 const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
 const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat'];
@@ -197,7 +201,7 @@ function buildWall(){
   WALLG.forEach(g=>{const G=groups[g];while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();}});
   pickables.length=0;plyMats.length=0;labels.forEach(l=>l.el.remove());labels.length=0;sel=null;
   groups.patja.children.forEach(o=>{if(o.isMesh)pickables.push(o);});
-  const C=CFG[deg],L=C.L,h=C.h,th=deg*Math.PI/180,SN=Math.sin(th),CS=Math.cos(th);
+  const C=CFG[deg],L=lev===2?2440:C.L,h=C.h,th=deg*Math.PI/180,SN=Math.sin(th),CS=Math.cos(th);
   const F=(d,o=0)=>[d*SN-o*CS,200+d*CS+o*SN];
   const NR=5,pitch=(W-48)/(NR-1),cx=k=>24+pitch*k,oT=18+h,sP=L*SN,zP=200+L*CS;
   const zAt=o=>s=>{const d=(s+o*CS)/SN;return 200+d*CS+o*SN;};
@@ -292,7 +296,8 @@ function buildWall(){
   // osaluettelo ja otsikko
   const proj=p=>p[0]*SN+p[1]*CS,pr=RAF.map(proj);
   const rafLen=Math.round(Math.max(...pr)-Math.min(...pr)),postLen=Math.round(Ot[1]-48);
-  const extra=L-2440,third=(2*extra*1120)/1e6+sideArea,sheets=2+(third<=2.45?1:2);
+  const extra=L-2440,SH=2.977*0.85;
+  const left3=lev===3?(2.977-2*extra*1120/1e6)*0.85:0,sideSheets=Math.max(0,Math.ceil((sideArea-left3)/SH));
   PARTS=[
    {id:'kaari',n:'Kaari',q:'5',m:`48×${h}, aihio ${up50(rafLen+30)}, valmis n. ${up10(rafLen)}. Yläpää suorakulmaan kaaresta, alapää vaakaan kikkerin palkille.`,mat:'C24',g:'kaaret'},
    {id:'otsapalkki',n:'Otsapalkki kaarten päissä, vanerin yläreunan tasalla',q:'1',m:`48×${h}×${W}`,mat:'C24',g:'kaaret'},
@@ -315,8 +320,9 @@ function buildWall(){
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
   document.getElementById('h1').textContent=`Kiipeilyseinä ${deg}°, 3D-malli`;
   document.getElementById('figs').innerHTML=[[WT,`leveys (paneeli ${W})`],[deg+'°','kaltevuus pystystä'],[D,'syvyys'],[HT,'korkeus'],[L,'paneelin pituus']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, kaaret 48×${h} (5 kpl, k/k ${Math.round(pitch)}), yksinkertaiset tolpat. Vaneria ${sheets} levyä: ${sheets===3?`kolmannesta levystä ${extra} mm yläkaista ja sivuseinä`:`yläkaista ${extra} mm ja sivuseinä vievät kaksi lisälevyä`}.`;
+  document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, kaaret 48×${h} (5 kpl, k/k ${Math.round(pitch)}), yksinkertaiset tolpat. Paneeliin ${lev} vanerilevyä${extra>0?` (kolmannesta ${extra} mm yläkaista)`:''}. Päätyseinä: ${sideSheets?`${sideSheets} lisälevy${sideSheets>1?'ä':''}`:'mahtuu kolmannen levyn jämästä'}.`;
   document.querySelectorAll('#angs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===deg)));
+  document.querySelectorAll('#levs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===lev)));
   const xr=document.getElementById('xray').checked;plyMats.forEach(m=>{m.transparent=xr;m.opacity=xr?0.3:1;m.depthWrite=!xr;});
 }
 const ROOM={w0:W+63-3300,w1:W+63,depth:4200,knee:800,right:3100,door0:3260,door1:4070,left:2300};
@@ -448,6 +454,7 @@ document.getElementById('obj').addEventListener('click',async()=>{
 });
 
 document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{deg=+b.dataset.a;gap=CFG[deg].gap;gapIn.value=gap;buildWall();buildRoom();}));
+document.querySelectorAll('#levs button').forEach(b=>b.addEventListener('click',()=>{lev=+b.dataset.l;buildWall();buildRoom();}));
 buildWall();buildRoom();
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
