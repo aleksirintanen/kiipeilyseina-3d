@@ -88,14 +88,15 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
         <button data-a="35" aria-pressed="false">35°</button><button data-a="40" aria-pressed="true">40°</button><button data-a="45" aria-pressed="false">45°</button>
       </div>
+      <label class="sl"><input type="checkbox" id="endp" checked> Päätyseinä kiipeilyseinäksi, seinä kiinni päädyssä</label>
       <p class="note" id="cfgnote"></p>
     </div>
     <div class="box">
       <h2>Sijoitus huoneessa</h2>
       <label class="sl" for="gap">Kikkerin etupinnasta polvimuuriin <output id="gapv">480 mm</output></label>
       <input type="range" id="gap" min="300" max="1200" step="10" value="480">
-      <label class="sl" for="xe">Seinän sivusta päätyseinään <output id="xev">680 mm</output></label>
-      <input type="range" id="xe" min="0" max="1760" step="10" value="680">
+      <label class="sl" for="xe">Seinän sivusta päätyseinään <output id="xev">66 mm</output></label>
+      <input type="range" id="xe" min="0" max="1760" step="2" value="66" disabled>
 <label class="sl" for="hc">Vaakapalkkien alapinta <output id="hv">1,85 m</output></label>
       <input type="range" id="hc" min="1700" max="2100" step="10" value="1850">
       <label class="sl" for="hr">Harjan korkeus <output id="hrv">2,20 m</output></label>
@@ -197,7 +198,8 @@ const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=(v,d=2)=>(v/1000)
 // huone (mm): polvimuuri, leveys polvimuurista polvimuuriin, pituus, vinotuet
 const H=148,KICK=200,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD=98;
 const tS=Math.tan(TANG*Math.PI/180),dh=TD/Math.cos(TANG*Math.PI/180),oT=18+H;
-let deg=40,gap=480,ang=38.5,Hc=1850,Hr=2200,xe=680;
+let deg=40,gap=480,Hc=1850,Hr=2200,xe=66,endOn=true;
+const EPX=66,SEND=2000;
 let SN,CS,L,sP,zP,F,zOut,zIn,sOutAt,pitch,cx,hTopG;
 const tkR=()=>(Hr-KNEE)/HALF,zRoofW=s=>Hr-Math.abs(s-(HALF-gap))*tkR();
 function geom(){
@@ -236,28 +238,48 @@ function buildWall(){
   addBox('lattia','pohjapuu',box(0,W,-166,-18,0,48),COL.lattia);
   for(let i=0;i<NR-1;i++)add('tuet','nurjahdus','x',[F(1196,18),F(1244,18),F(1244,116),F(1196,116)],cx(i)+24,cx(i+1)-24,COL.tuet);
   addBox('runko','ylapalkki',box(0,W,sP,sP+96,hBot,hTop),COL.runko);
-  // T-mutterit
+  // päätyseinän kiipeilypinta: vaneri koolausrimojen päällä, täyttää ylityksen alla olevan kolmion ja jatkuu katon alla patjojen loppuun
+  let EP=null;
+  if(endOn){
+    const zc=s=>zRoofW(s)-20,sC=HALF-gap;
+    const pts=[[0,0],[0,KICK],[sP,zP],[sP,Math.max(zP,zc(sP))]];
+    if(sC>sP&&sC<SEND)pts.push([sC,zc(sC)]);
+    pts.push([SEND,zc(SEND)],[SEND,0]);
+    add('paneeli','paatyvaneri','x',pts,-18,0,COL.paneeli);
+    const top=s=>s<=sP?KICK+Math.max(0,s)*CS/SN:zc(s);
+    const nb=Math.ceil((SEND-48)/550)+1,bs=[];
+    for(let k=0;k<nb;k++){const sb=24+(SEND-48)*k/(nb-1);bs.push(sb);
+      const h=Math.min(top(sb-24),top(sb+24))-10;addBox('runko','paatyrima',box(-EPX,-18,sb-24,sb+24,0,h),COL.tuet);}
+    let area=0;for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];}area=Math.abs(area)/2;
+    const inside=(s,z)=>{let c=false;for(let k=0,m=pts.length-1;k<pts.length;m=k++){const [a1,b1]=pts[k],[a2,b2]=pts[m];if((b1>z)!==(b2>z)&&s<(a2-a1)*(z-b1)/(b2-b1)+a1)c=!c;}return c;};
+    const nutsE=[];for(let s=100;s<SEND-50;s+=200)for(let z=300;z<2400;z+=200)
+      if([[0,0],[60,0],[-60,0],[0,60],[0,-60]].every(([a,b])=>inside(s+a,z+b)))nutsE.push([s,z]);
+    const hMax=Math.round(Math.max(...bs.map(sb=>Math.min(top(sb-24),top(sb+24))-10)));
+    EP={area,nutsE,nb,hMax,sheets:Math.ceil(area/(2.977e6*0.85))};
+  }
   const COLS=[];for(let i=0;i<NR-1;i++)for(const f of[.25,.5,.75])COLS.push(cx(i)+pitch*f);
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
-  const nN=COLS.length*(DR.length+1);
+  const nP=COLS.length*(DR.length+1),nE=EP?EP.nutsE.length:0,nN=nP+nE;
   nuts=new T.InstancedMesh(new T.CylinderGeometry(10,10,3,12),new T.MeshLambertMaterial({color:0x333333}),nN);
   const m4=new T.Matrix4(),one=new T.Vector3(1,1,1);
   const qF=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,-SN,CS));
   const qK=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,0,1));
+  const qE=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(1,0,0));
   let j=0;
   COLS.forEach(x=>{DR.forEach(d=>{const [s,z]=F(d,-1.5);m4.compose(new T.Vector3(x,z,s),qF,one);nuts.setMatrixAt(j++,m4);});
     m4.compose(new T.Vector3(x,125,1.5),qK,one);nuts.setMatrixAt(j++,m4);});
+  if(EP)EP.nutsE.forEach(([s,z])=>{m4.compose(new T.Vector3(1.5,z,s),qE,one);nuts.setMatrixAt(j++,m4);});
   nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
   // mitat
   const dimPts=[],extPts=[];
   const dim=(a,b,txt,tk)=>{dimPts.push(a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk));lab(a.clone().add(b).multiplyScalar(0.5),txt);};
   const ext=(a,b)=>extPts.push(a,b);
-  const X0=-300,TXZ=V3(40,0,40),TXS=V3(40,40,0),TSZ=V3(0,40,40);
+  const X0=W+300,TXZ=V3(40,0,40),TXS=V3(40,40,0),TSZ=V3(0,40,40);
   const D=Math.round(sP+96+166);
   dim(V3(X0,sP+96,0),V3(X0,sP+96,hTop),String(Math.round(hTop)),TXZ);
-  ext(V3(0,sP+96,hTop),V3(X0-60,sP+96,hTop));ext(V3(0,sP+96,0),V3(X0-60,sP+96,0));
-  dim(V3(X0,-166,0),V3(X0,sP+96,0),String(D),TXS);ext(V3(0,-166,0),V3(X0-60,-166,0));
-  dim(V3(X0,0,0),V3(X0,0,KICK),String(KICK),TXZ);ext(V3(0,0,KICK),V3(X0-60,0,KICK));
+  ext(V3(W,sP+96,hTop),V3(X0+60,sP+96,hTop));ext(V3(W,sP+96,0),V3(X0+60,sP+96,0));
+  dim(V3(X0,-166,0),V3(X0,sP+96,0),String(D),TXS);ext(V3(W,-166,0),V3(X0+60,-166,0));
+  dim(V3(X0,0,0),V3(X0,0,KICK),String(KICK),TXZ);ext(V3(W,0,KICK),V3(X0+60,0,KICK));
   const Fm=(d,o)=>{const [s,z]=F(d,o);return V3(X0,s,z);};
   dim(Fm(0,250),Fm(L,250),String(L),TSZ);ext(Fm(0,40),Fm(0,310));ext(Fm(L,40),Fm(L,310));
   dimPts.push(V3(X0,sP,zP),V3(X0,sP,zP-1000),V3(X0,sP,zP),V3(X0,sP-1000*SN,zP-1000*CS));
@@ -284,12 +306,14 @@ function buildWall(){
    {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:'4',m:`48×98×${Math.round(pitch-48)}`,mat:'C24',g:'tuet'},
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2440?`18×1220×2440, ylempi sahataan 1220 → ${L-1220}`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
-   {id:'tmutteri',n:'T-mutteri',q:String(nN),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin`,mat:'teräs',g:'tmutterit'}
+   ...(EP?[{id:'paatyvaneri',n:'Päätyseinän kiipeilyvaneri, pystyssä koolausrimojen päällä',q:String(EP.sheets),m:`18×1220×2440, pinta-ala n. ${(EP.area/1e6).toFixed(1).replace('.',',')} m²`,mat:'koivu BB/WG',g:'paneeli'},
+    {id:'paatyrima',n:'Koolausrima päätyseinään, ruuvataan seinän runkotolppiin',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
+   {id:'tmutteri',n:'T-mutteri',q:String(nN),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin${nE?`, ${nE} päätyseinään`:''}`,mat:'teräs',g:'tmutterit'}
   ];
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
   document.getElementById('figs').innerHTML=[[W,'leveys'],[deg+'°','kaltevuus pystystä'],[L,'paneelin pituus'],[Math.round(zP),'paneelin yläreuna'],[Math.round(sP),'ulottuma kikkeristä']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   document.getElementById('h1').textContent=`Ullakon kiipeilyseinä ${deg}°, 3D-malli`;
-  document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, yläreuna ${Math.round(zP)} mm. Yläpalkki on kiinni katossa harjan tuntumassa, yläpinta ${hTop} mm, ja palkin ja vinon katon väliin tulee kiila. ${nNotch?`Vaakapalkit (${fi(Hc)} m) menevät paneelin yläosan läpi, joten ylempään levyyn tulee ${nNotch} lovea. `:''}${L<2440?`Ylemmästä levystä sahataan ${2440-L} mm pois${kickFromRest?', ja kikkeri tulee siitä':''}.`:'Levyt menevät täysinä.'}`;
+  document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, yläreuna ${Math.round(zP)} mm. Yläpalkki on kiinni katossa harjan tuntumassa, yläpinta ${hTop} mm, ja palkin ja vinon katon väliin tulee kiila. ${nNotch?`Vaakapalkit (${fi(Hc)} m) menevät paneelin yläosan läpi, joten ylempään levyyn tulee ${nNotch} lovea. `:''}${L<2440?`Ylemmästä levystä sahataan ${2440-L} mm pois${kickFromRest?', ja kikkeri tulee siitä':''}.`:'Levyt menevät täysinä.'}${EP?` Päätyseinään ${EP.sheets} levyä lisää.`:''}`;
   document.querySelectorAll('#angs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===deg)));
   const xr=document.getElementById('xray').checked;plyMats.forEach(m=>{m.transparent=xr;m.opacity=xr?0.3:1;m.depthWrite=!xr;});
 }
@@ -323,7 +347,7 @@ function buildRoom(){
     rmesh('x',[[sf-dh,0],[sf,0],[sf+top,Hc],[sf-dh+top,Hc]],c-24,c+24,WHITE,0.85);
     rmesh('x',[[sf2,0],[sf2+dh,0],[sf2+dh-top,Hc],[sf2-top,Hc]],c-24,c+24,WHITE,0.85);
   });
-  const gx=-700;
+  const gx=W+700;
   room.add(new T.LineSegments(new T.BufferGeometry().setFromPoints([V3(gx,sk,5),V3(gx,0,5),V3(gx-40,sk,5),V3(gx+40,sk,5),V3(gx-40,0,5),V3(gx+40,0,5)]),new T.LineBasicMaterial({color:0xc8371e})));
   rlab(gx,sk/2,5,`${gap} mm`);
   rlab(x0+200,sk-50,KNEE+120,`Polvimuuri ${fi(KNEE)} m`);
@@ -331,7 +355,7 @@ function buildRoom(){
   rlab(sx[0],sC,Hc+260,`Vaakapalkit ${fi(Hc)} m`);
   rlab(sx[0],sf+200,600,'Vinotuki');
   rlab(x0+200,sC,zTop+200,`Harja ${fi(zTop,1)} m`);
-  rlab(x0,sC,600,`Päätyseinä, ${xe} mm`);
+  rlab(x0,SEND+300,1500,"Päätyseinä");
   updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk);
 }
 function updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk){
@@ -380,10 +404,11 @@ const gapIn=document.getElementById('gap'),hcIn=document.getElementById('hc'),xe
 gapIn.addEventListener('input',()=>{gap=+gapIn.value;buildWall();buildRoom();});
 hcIn.addEventListener('input',()=>{Hc=+hcIn.value;buildWall();buildRoom();});
 xeIn.addEventListener('input',()=>{xe=+xeIn.value;buildWall();buildRoom();});
+document.getElementById('endp').addEventListener('change',e=>{endOn=e.target.checked;xeIn.disabled=endOn;if(endOn){xe=EPX;xeIn.value=EPX;}buildWall();buildRoom();});
 const hrIn=document.getElementById('hr');hrIn.addEventListener('input',()=>{Hr=+hrIn.value;buildWall();buildRoom();});
 document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{deg=+b.dataset.a;buildWall();buildRoom();}));
 
-const VIEWS={viisto:[-3600,3200,6200],edesta:[1220,1500,7800],sivulta:[-6500,1500,900],takaa:[-2600,3800,-4200],ylhaalta:[1220,9500,910]};
+const VIEWS={viisto:[5200,3000,5600],edesta:[1220,1500,7800],sivulta:[8800,1500,900],takaa:[5000,3800,-4200],ylhaalta:[1220,9500,910]};
 const TARGET=new T.Vector3(1220,1100,900);
 controls.target.copy(TARGET);camera.position.set(...VIEWS.viisto);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
