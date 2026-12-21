@@ -215,7 +215,7 @@ function geom(){
   // harjapalkki suoraan harjan alle; kaarten kulma seuraa kikkerin paikasta
   const tk=tkR(),sC=HALF-gap;
   hTopG=Hr-48*tk;sP=sC-48;
-  if(topOn){hTopG=Hr-96*tk-3;hBotT=hTopG-148;sP=sC+18;}
+  if(topOn){hTopG=Hr-96*tk-3;hBotT=hTopG-(TOPH-2);sP=sC+18;}
   const set=zp=>{const th=Math.atan2(sP,zp-KICK);SN=Math.sin(th);CS=Math.cos(th);deg=th*180/Math.PI;L=Math.hypot(sP,zp-KICK);zP=zp;};
   let zp=hTopG-130;
   if(topOn)set(hTopG-TOPH);else{for(let k=0;k<8;k++){set(zp);zp=hTopG-100-18/SN;}set(zp);}
@@ -353,7 +353,7 @@ function buildOne(skipHdr){
   const rest=2440-L,kickFromRest=rest>=205;
   PARTS=[
    {id:'kaari',n:'Kaari. Alapää vaakaan kikkerin palkille, yläpää harjapalkkia vasten ja takareuna katon kaltevuuteen.',q:String(NR),m:`48×148, aihio ${up50(rafLen+30)}, valmis n. ${up10(rafLen)}`,mat:'C24',g:'kaaret'},
-   {id:'ylapalkki',n:'Harjapalkki suoraan harjan alle, 2 lautaa laminoituna, yläreuna viistetään harjan muotoon',q:'1 (2 lautaa)',m:`96×148×${W}`,mat:'C24',g:'runko'},
+   {id:'ylapalkki',n:'Harjapalkki suoraan harjan alle, 2 lautaa laminoituna, yläreuna viistetään harjan muotoon',q:'1 (2 lautaa)',m:`96×${topOn?TOPH-2:148}×${W}`,mat:'C24',g:'runko'},
    {id:'ylaruuvi',n:'Harjapalkin kiinnitys kattotuoleihin harjalla katon läpi',q:String(2*Math.max(nC,2)),m:'tasakantaruuvi 8×240',mat:'sinkitty',g:'runko'},
    ...(nSide?[{id:'pultti',n:'Kaari pultataan kyljestään vaakapalkkiin ja vinotukeen',q:String(3*nSide),m:'M12×200 + aluslevyt',mat:'sinkitty',g:'runko'}]:[]),
    {id:'kulmarauta',n:'Kulmarauta tai palkkikenkä: kaaret harjapalkkiin',q:String(2*NR),m:'vahvistettu, n. 90×90, ankkuriruuvit',mat:'kuumasinkitty',g:'runko'},
@@ -362,7 +362,7 @@ function buildOne(skipHdr){
    {id:'pystytuki',n:'Kikkerin pystytuki',q:String(NR),m:`48×98×${KICK-96}`,mat:'C24',g:'kikkeri'},
    {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:String(NR-1),m:[...new Set([...Array(NR-1).keys()].map(i=>Math.round(cx(i+1)-cx(i)-48)))].join(' / '),mat:'C24',g:'tuet'},
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2439?`18×1220×2440, ylempi sahataan 1220 → ${Math.round(L-1220)}`:L>2441?`18×1220×2440 + kaista 1220×${Math.round(L-2440)} kolmannesta levystä`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
-   ...(topOn?[{id:'topout',n:'Topout-lauta, pystysuora, ruuvataan harjapalkin etupintaan',q:'1',m:`18×${TOPH}×${W}`,mat:'koivu BB/WG, kaista kolmannesta levystä',g:'paneeli'}]:[]),
+   ...(topOn?[{id:'topout',n:'Topout-lauta, pystysuora, liimataan ja ruuvataan harjapalkin etupintaan koko leveydeltä (ruuvit k/k 150)',q:'1',m:`18×${TOPH}×${W}`,mat:'koivu BB/WG, kaista kolmannesta levystä',g:'paneeli'}]:[]),
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
    ...(EP?[{id:'paatyvaneri',n:'Päätyseinän kiipeilyvaneri, pystyssä koolausrimojen päällä',q:String(EP.sheets),m:`18×1220×2440, pinta-ala n. ${(EP.area/1e6).toFixed(1).replace('.',',')} m²`,mat:'koivu BB/WG',g:'paneeli'},
     {id:'paatyrima',n:'Koolausrima päätyseinään syrjällään, takareuna lovetaan päätyseinän vaakapalkin kohdalta',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
