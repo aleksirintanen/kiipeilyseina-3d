@@ -85,7 +85,11 @@ tr:last-child td{border-bottom:0}
   <aside>
     <div class="box">
       <h2>Seinä</h2>
-      <p class="note" style="margin-top:0">Yläpää on kiinni harjassa, joten kulma tulee kikkerin paikasta: siirrä kikkeriä säätimellä "Kikkerin etupinnasta polvimuuriin".</p>
+      <p class="note" style="margin-top:0">Yläpää on kiinni harjassa, joten kulma tulee kikkerin paikasta. Valitse kulma alta tai siirrä kikkeriä säätimellä "Kikkerin etupinnasta polvimuuriin".</p>
+      <h2 style="margin-top:10px">Kulma</h2>
+      <div class="seg" id="angs" role="group" aria-label="Kulman valinta">
+        <button data-m="full" aria-pressed="true">Täydet levyt</button><button data-m="38" aria-pressed="false">38°</button>
+      </div>
       <h2 style="margin-top:10px">Topout-lauta</h2>
       <div class="seg" id="tops" role="group" aria-label="Topout-laudan korkeus">
         <button data-t="0" aria-pressed="true">Ei</button><button data-t="150" aria-pressed="false">15 cm</button><button data-t="200" aria-pressed="false">20 cm</button>
@@ -457,15 +461,22 @@ function placeLabels(){
   });
   put(labels,groups.mitat.visible);put(roomLabels,groups.seina.visible);
 }
+// kulmavalinta: kikkerin paikka haetaan niin, että kulma osuu tavoitteeseen
+let angMode='full';
+function gapForDeg(t){let lo=300,hi=1200;for(let k=0;k<30;k++){const m=(lo+hi)/2;gap=m;geom();if(deg>t)lo=m;else hi=m;}return Math.round((lo+hi)/2);}
+function applyAng(){if(!angMode)return;const g=angMode==='full'?420:gapForDeg(+angMode);gap=g;gapIn.value=g;
+  document.querySelectorAll('#angs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===angMode)));}
+function setAngMode(m){angMode=m;if(!m)document.querySelectorAll('#angs button').forEach(b=>b.setAttribute('aria-pressed','false'));}
 const gapIn=document.getElementById('gap'),hcIn=document.getElementById('hc'),xeIn=document.getElementById('xe');
-gapIn.addEventListener('input',()=>{gap=+gapIn.value;buildWall();buildRoom();});
-hcIn.addEventListener('input',()=>{Hc=+hcIn.value;buildWall();buildRoom();});
+gapIn.addEventListener('input',()=>{setAngMode(null);gap=+gapIn.value;buildWall();buildRoom();});
+hcIn.addEventListener('input',()=>{Hc=+hcIn.value;applyAng();buildWall();buildRoom();});
 xeIn.addEventListener('input',()=>{xe=+xeIn.value;buildWall();buildRoom();});
-document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{if(cave)return;TOPH=+b.dataset.t;topOn=TOPH>0;buildWall();buildRoom();}));
+document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{if(cave)return;TOPH=+b.dataset.t;topOn=TOPH>0;applyAng();buildWall();buildRoom();}));
 document.getElementById('cave').addEventListener('change',e=>{cave=e.target.checked;document.querySelectorAll('#tops button').forEach(b=>b.disabled=cave);if(cave){topOn=false;TOPH=0;}document.getElementById('caveopts').hidden=!cave;buildWall();buildRoom();});
 document.getElementById('gapB').addEventListener('input',e=>{gapB=+e.target.value;document.getElementById('gapBv').textContent=gapB+' mm';buildWall();buildRoom();});
 document.getElementById('endp').addEventListener('change',e=>{endOn=e.target.checked;xeIn.disabled=endOn;if(endOn){xe=EPX;xeIn.value=EPX;}buildWall();buildRoom();});
-const hrIn=document.getElementById('hr');hrIn.addEventListener('input',()=>{Hr=+hrIn.value;buildWall();buildRoom();});
+document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{angMode=b.dataset.m;applyAng();buildWall();buildRoom();}));
+const hrIn=document.getElementById('hr');hrIn.addEventListener('input',()=>{Hr=+hrIn.value;applyAng();buildWall();buildRoom();});
 
 const VIEWS={viisto:[5200,3000,5600],edesta:[1220,1500,7800],sivulta:[8800,1500,900],takaa:[5000,3800,-4200],ylhaalta:[1220,9500,910]};
 const TARGET=new T.Vector3(1220,1100,900);
