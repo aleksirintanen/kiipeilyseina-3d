@@ -199,7 +199,7 @@ function lab(p,txt){const el=document.createElement('div');el.className='dim';el
 const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat'];
 const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=(v,d=2)=>(v/1000).toFixed(d).replace('.',',');
 // huone (mm): polvimuuri, leveys polvimuurista polvimuuriin, pituus, vinotuet
-const H=148,KICK=200,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD=98;
+const H=148,KICK=150,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD=98;
 const tS=Math.tan(TANG*Math.PI/180),dh=TD/Math.cos(TANG*Math.PI/180),oT=18+H;
 let deg=40,gap=480,Hc=1850,Hr=2200,xe=116,endOn=true;
 const EPX=116;let SEND=2000,cave=false,NOTE='';
@@ -259,7 +259,7 @@ function buildOne(skipHdr){
   const sI=-18/CS,sO=-oT/CS;
   const RAF=[[sI,KICK],...(sO<-166?[[-166,KICK],[-166,zOut(-166)]]:[[sO,KICK]]),[sStar,zOut(sStar)],[sP,zRoofW(sP)-5],[sP,zIn(sP)]];
   for(let i=0;i<NR;i++){const x=cx(i);add('kaaret','kaari','x',RAF,x-24,x+24,COL.kaaret);
-    addBox('kikkeri','pystytuki',box(x-24,x+24,-116,-18,48,152),COL.kikkeri);}
+    addBox('kikkeri','pystytuki',box(x-24,x+24,-116,-18,48,KICK-48),COL.kikkeri);}
   // vaakapalkit menevät paneelin yläosan läpi: lovet ylempään levyyn
   const dA=Math.max(1220,(Hc-KICK-18*SN)/CS),dB=Math.min(L,(Hc+148-KICK)/CS);
   const notchX=strutXs().filter(c=>c>-24&&c<W+24),nNotch=dB>dA?notchX.length:0;
@@ -268,7 +268,7 @@ function buildOne(skipHdr){
   if(nNotch){ply(1220,dA,0,W);let xx=0;notchX.forEach(c=>{ply(dA,dB,xx,Math.max(xx,c-24));xx=Math.min(W,c+24);});ply(dA,dB,xx,W);ply(dB,L,0,W);}
   else ply(1220,L,0,W);
   addBox('paneeli','kikkerivaneri',box(0,W,-18,0,0,KICK),COL.paneeli);
-  addBox('kikkeri','vaakapalkki',box(0,W,-166,-18,152,200),COL.kikkeri);
+  addBox('kikkeri','vaakapalkki',box(0,W,-166,-18,KICK-48,KICK),COL.kikkeri);
   addBox('lattia','pohjapuu',box(0,W,-166,-18,0,48),COL.lattia);
   for(let i=0;i<NR-1;i++)add('tuet','nurjahdus','x',[F(1196,18),F(1244,18),F(1244,116),F(1196,116)],cx(i)+24,cx(i+1)-24,COL.tuet);
   if(!skipHdr)add('runko','ylapalkki','x',[[sP,hBot],[sP+96,hBot],[sP+96,hTop],[sP+48,Hr-3],[sP,hTop]],0,W,COL.runko);
@@ -305,7 +305,7 @@ function buildOne(skipHdr){
   const qE=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(1,0,0));
   let j=0;
   COLS.forEach(x=>{DR.forEach(d=>{const [s,z]=F(d,-1.5);m4.compose(new T.Vector3(x,z,s),qF,one);nuts.setMatrixAt(j++,m4);});
-    m4.compose(new T.Vector3(x,125,1.5),qK,one);nuts.setMatrixAt(j++,m4);});
+    m4.compose(new T.Vector3(x,KICK/2,1.5),qK,one);nuts.setMatrixAt(j++,m4);});
   if(EP)EP.nutsE.forEach(([s,z])=>{m4.compose(new T.Vector3(1.5,z,s),qE,one);nuts.setMatrixAt(j++,m4);});
   nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
   // mitat
@@ -340,7 +340,7 @@ function buildOne(skipHdr){
    {id:'kulmarauta',n:'Kulmarauta tai palkkikenkä: kaaret harjapalkkiin',q:'10',m:'vahvistettu, n. 90×90, ankkuriruuvit',mat:'kuumasinkitty',g:'runko'},
    {id:'pohjapuu',n:'Pohjapuu, ruuvataan lattiaan lattiapalkkien kohdalta',q:'1',m:`48×148×${W}`,mat:'C24',g:'lattia'},
    {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:`48×148×${W}`,mat:'C24',g:'kikkeri'},
-   {id:'pystytuki',n:'Kikkerin pystytuki',q:'5',m:'48×98×104',mat:'C24',g:'kikkeri'},
+   {id:'pystytuki',n:'Kikkerin pystytuki',q:'5',m:`48×98×${KICK-96}`,mat:'C24',g:'kikkeri'},
    {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:'4',m:[...new Set([0,1,2,3].map(i=>Math.round(cx(i+1)-cx(i)-48)))].join(' / '),mat:'C24',g:'tuet'},
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2439?`18×1220×2440, ylempi sahataan 1220 → ${Math.round(L-1220)}`:L>2441?`18×1220×2440 + kaista 1220×${Math.round(L-2440)} kolmannesta levystä`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
