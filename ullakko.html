@@ -122,6 +122,10 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="box">
       <h2>Vie malli</h2>
+      <label class="sl" for="share">Linkki tähän yhdistelmään</label>
+      <input id="share" readonly style="width:100%;font:12px ui-monospace,monospace;padding:6px;margin:4px 0 8px;box-sizing:border-box" onclick="this.select()">
+      <button id="copylink">Kopioi linkki</button> <span id="linkmsg" class="m"></span>
+      <p></p>
       <button id="obj">Kopioi OBJ-tiedosto</button>
       <p id="objmsg">Kopioi näkyvät osat OBJ-muodossa (mm, Y ylös). Liitä tekstieditoriin ja tallenna nimellä seina.obj, niin malli aukeaa esimerkiksi SketchUpissa, Blenderissä tai Fusionissa.</p>
     </div>
@@ -414,6 +418,7 @@ function buildRoom(){
   rlab(x0+200,sC,zTop+200,`Harja ${fi(zTop,1)} m`);
   rlab(x0,SEND+300,1500,"Päätyseinä (laatikosto siirretään)");
   updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk);
+  if(typeof saveURL==='function')saveURL();
 }
 function updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk){
   const clear=Math.round(Math.min(...GEO.prof.map(([s,z])=>zRoof(s)-z)));
@@ -472,7 +477,7 @@ gapIn.addEventListener('input',()=>{setAngMode(null);gap=+gapIn.value;buildWall(
 hcIn.addEventListener('input',()=>{Hc=+hcIn.value;applyAng();buildWall();buildRoom();});
 xeIn.addEventListener('input',()=>{xe=+xeIn.value;buildWall();buildRoom();});
 document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{if(cave)return;TOPH=+b.dataset.t;topOn=TOPH>0;applyAng();buildWall();buildRoom();}));
-document.getElementById('cave').addEventListener('change',e=>{cave=e.target.checked;document.querySelectorAll('#tops button').forEach(b=>b.disabled=cave);if(cave){topOn=false;TOPH=0;}document.getElementById('caveopts').hidden=!cave;buildWall();buildRoom();});
+document.getElementById('cave').addEventListener('change',e=>{cave=e.target.checked;document.querySelectorAll('#tops button').forEach(b=>b.disabled=cave);if(cave){topOn=false;TOPH=0;applyAng();}document.getElementById('caveopts').hidden=!cave;buildWall();buildRoom();});
 document.getElementById('gapB').addEventListener('input',e=>{gapB=+e.target.value;document.getElementById('gapBv').textContent=gapB+' mm';buildWall();buildRoom();});
 document.getElementById('endp').addEventListener('change',e=>{endOn=e.target.checked;xeIn.disabled=endOn;if(endOn){xe=EPX;xeIn.value=EPX;}buildWall();buildRoom();});
 document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{angMode=b.dataset.m;applyAng();buildWall();buildRoom();}));
@@ -526,6 +531,25 @@ document.getElementById('obj').addEventListener('click',async()=>{
   catch(err){msg.textContent='Kopiointi estettiin tässä näkymässä. Avaa sivu omassa välilehdessään ja yritä uudelleen.';}
 });
 
+// valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
+const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/ullakko.html';
+function saveURL(){const qs=new URLSearchParams({m:angMode||'x',t:TOPH,k:+cave,gb:gapB,g:gap,e:+endOn,xe,c:Hc,r:Hr}).toString();
+  try{history.replaceState(null,'','?'+qs);}catch(e){}
+  const base=location.hostname==='aleksirintanen.github.io'?location.origin+location.pathname:PAGE;document.getElementById('share').value=base+'?'+qs;}
+(function loadURL(){let q;try{q=new URLSearchParams(location.search);}catch(e){return;}if(![...q.keys()].length)return;
+  const num=(k,def,ok)=>{const v=+q.get(k);return q.has(k)&&ok(v)?v:def;},cl=(v,a,b)=>v>=a&&v<=b,b01=v=>v===0||v===1;
+  cave=num('k',0,b01)===1;endOn=num('e',1,b01)===1;
+  TOPH=cave?0:num('t',0,v=>[0,150,200].includes(v));topOn=TOPH>0;
+  gapB=num('gb',gapB,v=>cl(v,450,1200));Hc=num('c',Hc,v=>cl(v,1700,2100));Hr=num('r',Hr,v=>cl(v,2000,2400));
+  xe=endOn?EPX:num('xe',xe,v=>cl(v,0,1760));gap=num('g',gap,v=>cl(v,300,1200));
+  const m=q.get('m');angMode=m==='full'||m==='38'?m:null;
+  hcIn.value=Hc;hrIn.value=Hr;xeIn.value=xe;xeIn.disabled=endOn;
+  document.getElementById('endp').checked=endOn;document.getElementById('cave').checked=cave;document.getElementById('caveopts').hidden=!cave;
+  document.getElementById('gapB').value=gapB;document.getElementById('gapBv').textContent=gapB+' mm';
+  document.querySelectorAll('#tops button').forEach(b=>b.disabled=cave);
+  if(angMode)applyAng();else setAngMode(null);gapIn.value=gap;})();
+document.getElementById('copylink').addEventListener('click',async()=>{const v=document.getElementById('share').value,m=document.getElementById('linkmsg');
+  try{await navigator.clipboard.writeText(v);m.textContent='Kopioitu.';}catch(e){document.getElementById('share').select();m.textContent='Kopioi valittu linkki käsin.';}});
 buildWall();buildRoom();
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
