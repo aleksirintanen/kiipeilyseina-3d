@@ -94,7 +94,7 @@ tr:last-child td{border-bottom:0}
       </div>
       <h2 style="margin-top:14px">Paneelin leveys</h2>
       <div class="seg" id="wids" role="group" aria-label="Paneelin leveys">
-        <button data-w="2240" aria-pressed="true">2,24 m</button><button data-w="3000" aria-pressed="false">3,0 m</button>
+        <button data-w="2240" aria-pressed="true">2,24 m</button><button data-w="3000" aria-pressed="false">3,0 m</button><button data-w="3164" aria-pressed="false">Seinään (3,16 m)</button>
       </div>
       <label class="sl"><input type="checkbox" id="hatch"> Huoltoluukku takatilaan (alin levyrivi)</label>
       <h2 style="margin-top:14px">Topout-lauta</h2>
@@ -426,7 +426,7 @@ function updateChecks(zc,sk,d0,hs,leaf,sR,w0){
     row('Etureunasta oven karmiin',toDoor,toDoor>=0)+
     row('Patjan reunasta kaiteeseen',toRail,toRail>=300)+
     row('Oven kääntöalan ja patjan väli',doorPad,doorPad>=0,doorPad<0?'ovi osuu patjaan':'')+
-    row('Vasemmasta tolpasta huoneen seinään',toLeft,toLeft>=0)+
+    row('Vasemmasta tolpasta huoneen seinään',toLeft,toLeft>=0,toLeft<60?'asennusvara, peitä listalla':toLeft<400?'jalka mahtuu rakoon: sulje tai levennä':'')+
     `<dt>Pääsy takatilaan</dt><dd class="${hatch||toLeft>=500?'ok':'bad'}">${hatch?'huoltoluukusta':toLeft>=500?'vasemmasta päästä':'ei pääsyä <small>valitse huoltoluukku</small>'}</dd>`;
 }
 addBox('patja','patja',box(70,2170,0,997,0,100),0x3a6ea5);
