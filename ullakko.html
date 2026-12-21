@@ -96,8 +96,8 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="box">
       <h2>Sijoitus huoneessa</h2>
-      <label class="sl" for="gap">Kikkerin etupinnasta polvimuuriin <output id="gapv">480 mm</output></label>
-      <input type="range" id="gap" min="300" max="1200" step="10" value="480">
+      <label class="sl" for="gap">Kikkerin etupinnasta polvimuuriin <output id="gapv">420 mm</output></label>
+      <input type="range" id="gap" min="300" max="1200" step="10" value="420">
       <label class="sl" for="xe">Seinän sivusta päätyseinään <output id="xev">116 mm</output></label>
       <input type="range" id="xe" min="0" max="1760" step="2" value="116" disabled>
 <label class="sl" for="hc">Vaakapalkkien alapinta <output id="hv">1,85 m</output></label>
@@ -201,7 +201,7 @@ const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=(v,d=2)=>(v/1000)
 // huone (mm): polvimuuri, leveys polvimuurista polvimuuriin, pituus, vinotuet
 const H=148,KICK=150,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD=98;
 const tS=Math.tan(TANG*Math.PI/180),dh=TD/Math.cos(TANG*Math.PI/180),oT=18+H;
-let deg=40,gap=480,Hc=1850,Hr=2200,xe=116,endOn=true;
+let deg=40,gap=420,Hc=1850,Hr=2200,xe=116,endOn=true;
 const EPX=116;let SEND=2000,cave=false,NOTE='';
 let SN,CS,L,sP,zP,F,zOut,zIn,sOutAt,pitch,cx,hTopG,sStar=0,gapB=660,degB=35;
 const fd=v=>v.toFixed(1).replace('.',',');
@@ -212,6 +212,8 @@ function geom(){
   hTopG=Hr-48*tk;sP=sC-48;
   const set=zp=>{const th=Math.atan2(sP,zp-KICK);SN=Math.sin(th);CS=Math.cos(th);deg=th*180/Math.PI;L=Math.hypot(sP,zp-KICK);zP=zp;};
   let zp=hTopG-130;for(let k=0;k<8;k++){set(zp);zp=hTopG-100-18/SN;}set(zp);
+  // alle 15 mm vajaa paneeli pyöristetään täysiin levyihin (yläliitoksen päällekkäisyys pienenee vähän)
+  if(L>2425&&L<2440)set(KICK+Math.sqrt(2440**2-sP**2));
   F=(d,o=0)=>[d*SN-o*CS,KICK+d*CS+o*SN];
   const zAt=o=>s=>{const d=(s+o*CS)/SN;return KICK+d*CS+o*SN;};
   zOut=zAt(oT);zIn=zAt(18);
