@@ -102,7 +102,7 @@ tr:last-child td{border-bottom:0}
       <label class="sl" for="hr">Harjan korkeus <output id="hrv">2,20 m</output></label>
       <input type="range" id="hr" min="2000" max="2400" step="10" value="2200">
       <dl id="checks"></dl>
-      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Vinotuet 34° pystystä 1 m välein, ensimmäinen 1 m päätyseinästä, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
+      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Vinotuet 34° pystystä 1 m välein, ensimmäinen 1 m laatikoston puoleisesta päätyseinästä, jolloin 2,44 m seinä ulottuu hieman toisen tuen yli, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -355,7 +355,7 @@ function buildRoom(){
   rlab(sx[0],sC,Hc+260,`Vaakapalkit ${fi(Hc)} m`);
   rlab(sx[0],sf+200,600,'Vinotuki');
   rlab(x0+200,sC,zTop+200,`Harja ${fi(zTop,1)} m`);
-  rlab(x0,SEND+300,1500,"Päätyseinä");
+  rlab(x0,SEND+300,1500,"Päätyseinä (laatikosto siirretään)");
   updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk);
 }
 function updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk){
