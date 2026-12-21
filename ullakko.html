@@ -255,10 +255,11 @@ function buildWall(){
 }
 function buildOne(skipHdr){
   geom();
-  const NR=5;pitch=(W-48)/(NR-1);
-  // kaaret tasavälein, mutta välikaaret vähintään 40 mm irti vinotuista
-  const RX=[...Array(NR)].map((_,i)=>24+pitch*i);
-  strutXs().forEach(c=>{for(let i=1;i<NR-1;i++)if(Math.abs(RX[i]-c)<88)RX[i]=c+(RX[i]<c?-88:88);});
+  pitch=(W-48)/4;
+  // kaaret: reunat, vaakapalkkien kyljet (seinän keskustan puolelta) ja välit täytetään niin, ettei väli ylitä 600 mm
+  const anchors=[24,...strutXs().filter(c=>c>24+96&&c<W-24-96).map(c=>c+(c<W/2?48:-48)),W-24].sort((a,b)=>a-b);
+  const RX=[anchors[0]];for(let k=1;k<anchors.length;k++){const a=anchors[k-1],b=anchors[k],n=Math.ceil((b-a)/600);for(let m=1;m<=n;m++)RX.push(a+(b-a)*m/n);}
+  const NR=RX.length,nSide=anchors.length-2;
   cx=i=>RX[i];
   const hTop=Math.round(hTopG),hBot=topOn?hBotT:hTop-148,zR=hTop,sC0=HALF-gap;
   // kaaret: alapää kikkerin palkilla, yläpää luotisuoraan yläpalkkia vasten
@@ -342,20 +343,20 @@ function buildOne(skipHdr){
   groups.mitat.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(dimPts),new T.LineBasicMaterial({color:0xc8371e})),
     new T.LineSegments(new T.BufferGeometry().setFromPoints(extPts),new T.LineBasicMaterial({color:0xc8371e,transparent:true,opacity:0.45})));
   const sCut=Math.min(sStar,topOn?sOutAt(hBot):Infinity,sEndR),prof=[];for(let s=-166;s<=sCut-20;s+=20)prof.push([s,zOut(s)]);
-  GEO={prof,nNotch,hTop,sP};
+  GEO={prof,nNotch,hTop,sP,NR};
   const pr=RAF.map(p=>p[0]*SN+p[1]*CS),rafLen=Math.round(Math.max(...pr)-Math.min(...pr));
   const nC=strutXs().filter(c=>c>24&&c<W-24).length;
   const rest=2440-L,kickFromRest=rest>=205;
   PARTS=[
-   {id:'kaari',n:'Kaari. Alapää vaakaan kikkerin palkille, yläpää harjapalkkia vasten ja takareuna katon kaltevuuteen.',q:'5',m:`48×148, aihio ${up50(rafLen+30)}, valmis n. ${up10(rafLen)}`,mat:'C24',g:'kaaret'},
+   {id:'kaari',n:'Kaari. Alapää vaakaan kikkerin palkille, yläpää harjapalkkia vasten ja takareuna katon kaltevuuteen.',q:String(NR),m:`48×148, aihio ${up50(rafLen+30)}, valmis n. ${up10(rafLen)}`,mat:'C24',g:'kaaret'},
    {id:'ylapalkki',n:'Harjapalkki suoraan harjan alle, 2 lautaa laminoituna, yläreuna viistetään harjan muotoon',q:'1 (2 lautaa)',m:`96×148×${W}`,mat:'C24',g:'runko'},
    {id:'ylaruuvi',n:'Harjapalkin kiinnitys kattotuoleihin harjalla katon läpi',q:String(2*Math.max(nC,2)),m:'tasakantaruuvi 8×240',mat:'sinkitty',g:'runko'},
-   ...(nNotch?[{id:'pultti',n:'Kaari pultataan viereisen vaakapalkin kylkeen, väliin välipala',q:String(2*nNotch),m:'M12×200 + aluslevyt',mat:'sinkitty',g:'runko'}]:[]),
-   {id:'kulmarauta',n:'Kulmarauta tai palkkikenkä: kaaret harjapalkkiin',q:'10',m:'vahvistettu, n. 90×90, ankkuriruuvit',mat:'kuumasinkitty',g:'runko'},
+   ...(nSide?[{id:'pultti',n:'Kaari pultataan kyljestään vaakapalkkiin ja vinotukeen',q:String(3*nSide),m:'M12×200 + aluslevyt',mat:'sinkitty',g:'runko'}]:[]),
+   {id:'kulmarauta',n:'Kulmarauta tai palkkikenkä: kaaret harjapalkkiin',q:String(2*NR),m:'vahvistettu, n. 90×90, ankkuriruuvit',mat:'kuumasinkitty',g:'runko'},
    {id:'pohjapuu',n:'Pohjapuu, ruuvataan lattiaan lattiapalkkien kohdalta',q:'1',m:`48×148×${W}`,mat:'C24',g:'lattia'},
    {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:`48×148×${W}`,mat:'C24',g:'kikkeri'},
-   {id:'pystytuki',n:'Kikkerin pystytuki',q:'5',m:`48×98×${KICK-96}`,mat:'C24',g:'kikkeri'},
-   {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:'4',m:[...new Set([0,1,2,3].map(i=>Math.round(cx(i+1)-cx(i)-48)))].join(' / '),mat:'C24',g:'tuet'},
+   {id:'pystytuki',n:'Kikkerin pystytuki',q:String(NR),m:`48×98×${KICK-96}`,mat:'C24',g:'kikkeri'},
+   {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:String(NR-1),m:[...new Set([...Array(NR-1).keys()].map(i=>Math.round(cx(i+1)-cx(i)-48)))].join(' / '),mat:'C24',g:'tuet'},
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2439?`18×1220×2440, ylempi sahataan 1220 → ${Math.round(L-1220)}`:L>2441?`18×1220×2440 + kaista 1220×${Math.round(L-2440)} kolmannesta levystä`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
    ...(topOn?[{id:'topout',n:'Topout-lauta, pystysuora, ruuvataan harjapalkin etupintaan',q:'1',m:`18×${TOPH}×${W}`,mat:'koivu BB/WG, kaista kolmannesta levystä',g:'paneeli'}]:[]),
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
@@ -412,7 +413,7 @@ function updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk){
   const oF=z=>(z-KICK)*SN-(sf+z*tS)*CS;
   const behind=Math.round(Math.min(oF(KICK),oF(Hc))-18);
   const inW=strutXs().filter(c=>c>-24&&c<W+24);
-  let rx=Infinity;inW.forEach(c=>{for(let i=0;i<5;i++)rx=Math.min(rx,Math.abs(c-cx(i))-48);});
+  let rx=Infinity,nAdj=0;inW.forEach(c=>{for(let i=0;i<GEO.NR;i++){const g=Math.abs(c-cx(i))-48;if(Math.abs(g)<1)nAdj++;else rx=Math.min(rx,g);}});
   rx=Math.round(rx);
   const nC=strutXs().filter(c=>c>24&&c<W-24).length;
   const wedge=Math.round(Math.max(zRoof(sP),zRoof(sP+96))-GEO.hTop);
@@ -427,7 +428,8 @@ function updateChecks(zRoof,cs0,cs1,sk,sk2,sf,tk){
     row('Rungon vara vinokattoon',(clear>0?'+':'')+clear+' mm',clear>=0,clear<0?'törmää':'')+
     row('Kikkerin rungosta vinotukeen',kick+' mm',kick>=0,kick<0?'siirrä seinää eteen tai lovea kikkerin palkit':'')+
     row('Vinotuki vanerin takana, vara',behind+' mm',behind>=0)+
-    row('Kaaren sivusta vinotukeen ja vaakapalkkiin',inW.length?rx+' mm':'ei tukia seinän kohdalla',!inW.length||rx>=20,inW.length&&rx<20?'siirrä seinää sivusuunnassa':'')+
+    row('Kaaria vaakapalkkien ja vinotukien kyljessä',nAdj+' kpl',true,'ruuvataan ja pultataan')+
+    row('Muiden kaarten sivusta vinotukiin',rx===Infinity?'–':rx+' mm',rx===Infinity||rx>=20)+
     row('Kattotuoleja harjapalkin kohdalla',nC+' kpl',nC>=2,nC<2?'yläpalkki tarvitsee vähintään 2':'')+
     row('Katon kaltevuus (laskettu)',(Math.atan(tk)*180/Math.PI).toFixed(1).replace('.',',')+'°',true)+
     row('Vaakapalkit paneelin läpi',GEO.nNotch+' lovea',true)+
