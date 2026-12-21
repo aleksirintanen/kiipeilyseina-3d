@@ -95,14 +95,14 @@ tr:last-child td{border-bottom:0}
       <h2>Sijoitus huoneessa</h2>
       <label class="sl" for="gap">Kikkerin etupinnasta polvimuuriin <output id="gapv">480 mm</output></label>
       <input type="range" id="gap" min="300" max="1200" step="10" value="480">
-      <label class="sl" for="xe">Seinän sivusta päätyseinään <output id="xev">66 mm</output></label>
-      <input type="range" id="xe" min="0" max="1760" step="2" value="66" disabled>
+      <label class="sl" for="xe">Seinän sivusta päätyseinään <output id="xev">116 mm</output></label>
+      <input type="range" id="xe" min="0" max="1760" step="2" value="116" disabled>
 <label class="sl" for="hc">Vaakapalkkien alapinta <output id="hv">1,85 m</output></label>
       <input type="range" id="hc" min="1700" max="2100" step="10" value="1850">
       <label class="sl" for="hr">Harjan korkeus <output id="hrv">2,20 m</output></label>
       <input type="range" id="hr" min="2000" max="2400" step="10" value="2200">
       <dl id="checks"></dl>
-      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Vinotuet 34° pystystä 1 m välein, ensimmäinen 1 m laatikoston puoleisesta päätyseinästä, jolloin 2,44 m seinä ulottuu hieman toisen tuen yli, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
+      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Vinotuet 34° pystystä 1 m välein: yksi laatikoston puoleisen päätyseinän pinnassa (vaneri kulkee sen yli), seuraavat 1 m ja 2 m siitä, jolloin 2,44 m seinä ulottuu hieman toisen tuen yli, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -198,8 +198,8 @@ const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=(v,d=2)=>(v/1000)
 // huone (mm): polvimuuri, leveys polvimuurista polvimuuriin, pituus, vinotuet
 const H=148,KICK=200,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD=98;
 const tS=Math.tan(TANG*Math.PI/180),dh=TD/Math.cos(TANG*Math.PI/180),oT=18+H;
-let deg=40,gap=480,Hc=1850,Hr=2200,xe=66,endOn=true;
-const EPX=66,SEND=2000;
+let deg=40,gap=480,Hc=1850,Hr=2200,xe=116,endOn=true;
+const EPX=116,SEND=2000;
 let SN,CS,L,sP,zP,F,zOut,zIn,sOutAt,pitch,cx,hTopG;
 const tkR=()=>(Hr-KNEE)/HALF,zRoofW=s=>Hr-Math.abs(s-(HALF-gap))*tkR();
 function geom(){
@@ -213,13 +213,17 @@ function geom(){
   L=2440;while(L>1500){hTopG=fit(L);if(KICK+L*CS+18/SN<=hTopG-100)break;L-=10;}
   sP=L*SN;zP=KICK+L*CS;
 }
-const strutXs=()=>{const a=[];for(let k=1;k*TSP<=ROOML-1000;k++)a.push(k*TSP-xe);return a;};
+const strutXs=()=>{const a=[24-xe];for(let k=1;k*TSP<=ROOML-1000;k++)a.push(k*TSP-xe);return a;};
 function buildWall(){
   geom();
   WALLG.forEach(g=>{const G=groups[g];while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();}});
   pickables.length=0;plyMats.length=0;labels.forEach(l=>l.el.remove());labels.length=0;sel=null;
   groups.patja.children.forEach(o=>{if(o.isMesh)pickables.push(o);});
-  const NR=5;pitch=(W-48)/(NR-1);cx=i=>24+pitch*i;
+  const NR=5;pitch=(W-48)/(NR-1);
+  // kaaret tasavälein, mutta välikaaret vähintään 40 mm irti vinotuista
+  const RX=[...Array(NR)].map((_,i)=>24+pitch*i);
+  strutXs().forEach(c=>{for(let i=1;i<NR-1;i++)if(Math.abs(RX[i]-c)<88)RX[i]=c+(RX[i]<c?-88:88);});
+  cx=i=>RX[i];
   const hTop=Math.round(hTopG),hBot=hTop-148,zR=hTop;
   // kaaret: alapää kikkerin palkilla, yläpää luotisuoraan yläpalkkia vasten
   const sI=-18/CS,sO=-oT/CS;
@@ -249,7 +253,13 @@ function buildWall(){
     const top=s=>s<=sP?KICK+Math.max(0,s)*CS/SN:zc(s);
     const nb=Math.ceil((SEND-48)/550)+1,bs=[];
     for(let k=0;k<nb;k++){const sb=24+(SEND-48)*k/(nb-1);bs.push(sb);
-      const h=Math.min(top(sb-24),top(sb+24))-10;addBox('runko','paatyrima',box(-EPX,-18,sb-24,sb+24,0,h),COL.tuet);}
+      const h=Math.min(top(sb-24),top(sb+24))-10;
+      addBox('runko','paatyrima',box(-EPX+48,-18,sb-24,sb+24,0,h),COL.tuet);
+      // takaosa (48) lovetaan päätyseinän vinotuen ja vaakapalkin kohdalta
+      const sf=-gap+TFOOT,zs0=Math.max(0,(sb-24-sf)/tS-5),zs1=Math.min(Hc,(sb+24-sf+dh)/tS+5);
+      const cs0=-gap+(Hc-KNEE)/tkR(),hb=sb+24>cs0?Hc-5:h;
+      const segs=zs1>zs0?[[0,zs0],[zs1,hb]]:[[0,hb]];
+      segs.forEach(([a,b])=>{if(b-a>20)addBox('runko','paatyrima',box(-EPX,-EPX+48,sb-24,sb+24,a,Math.min(b,h)),COL.tuet);});}
     let area=0;for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];}area=Math.abs(area)/2;
     const inside=(s,z)=>{let c=false;for(let k=0,m=pts.length-1;k<pts.length;m=k++){const [a1,b1]=pts[k],[a2,b2]=pts[m];if((b1>z)!==(b2>z)&&s<(a2-a1)*(z-b1)/(b2-b1)+a1)c=!c;}return c;};
     const nutsE=[];for(let s=100;s<SEND-50;s+=200)for(let z=300;z<2400;z+=200)
@@ -257,7 +267,7 @@ function buildWall(){
     const hMax=Math.round(Math.max(...bs.map(sb=>Math.min(top(sb-24),top(sb+24))-10)));
     EP={area,nutsE,nb,hMax,sheets:Math.ceil(area/(2.977e6*0.85))};
   }
-  const COLS=[];for(let i=0;i<NR-1;i++)for(const f of[.25,.5,.75])COLS.push(cx(i)+pitch*f);
+  const COLS=[];for(let i=0;i<NR-1;i++)for(const f of[.25,.5,.75])COLS.push(cx(i)+(cx(i+1)-cx(i))*f);
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
   const nP=COLS.length*(DR.length+1),nE=EP?EP.nutsE.length:0,nN=nP+nE;
   nuts=new T.InstancedMesh(new T.CylinderGeometry(10,10,3,12),new T.MeshLambertMaterial({color:0x333333}),nN);
@@ -303,11 +313,11 @@ function buildWall(){
    {id:'pohjapuu',n:'Pohjapuu, ruuvataan lattiaan lattiapalkkien kohdalta',q:'1',m:`48×148×${W}`,mat:'C24',g:'lattia'},
    {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:`48×148×${W}`,mat:'C24',g:'kikkeri'},
    {id:'pystytuki',n:'Kikkerin pystytuki',q:'5',m:'48×98×104',mat:'C24',g:'kikkeri'},
-   {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:'4',m:`48×98×${Math.round(pitch-48)}`,mat:'C24',g:'tuet'},
+   {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:'4',m:[...new Set([0,1,2,3].map(i=>Math.round(cx(i+1)-cx(i)-48)))].join(' / '),mat:'C24',g:'tuet'},
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2440?`18×1220×2440, ylempi sahataan 1220 → ${L-1220}`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
    ...(EP?[{id:'paatyvaneri',n:'Päätyseinän kiipeilyvaneri, pystyssä koolausrimojen päällä',q:String(EP.sheets),m:`18×1220×2440, pinta-ala n. ${(EP.area/1e6).toFixed(1).replace('.',',')} m²`,mat:'koivu BB/WG',g:'paneeli'},
-    {id:'paatyrima',n:'Koolausrima päätyseinään, ruuvataan seinän runkotolppiin',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
+    {id:'paatyrima',n:'Koolausrima päätyseinään syrjällään, takareuna lovetaan päätyseinän vinotuen ja vaakapalkin kohdalta',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
    {id:'tmutteri',n:'T-mutteri',q:String(nN),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin${nE?`, ${nE} päätyseinään`:''}`,mat:'teräs',g:'tmutterit'}
   ];
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
