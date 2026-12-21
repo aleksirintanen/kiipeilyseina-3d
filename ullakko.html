@@ -102,7 +102,7 @@ tr:last-child td{border-bottom:0}
       <label class="sl" for="hr">Harjan korkeus <output id="hrv">2,20 m</output></label>
       <input type="range" id="hr" min="2000" max="2400" step="10" value="2200">
       <dl id="checks"></dl>
-      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Vinotuet 34° pystystä 1 m välein: yksi laatikoston puoleisen päätyseinän pinnassa (vaneri kulkee sen yli), seuraavat 1 m ja 2 m siitä, jolloin 2,44 m seinä ulottuu hieman toisen tuen yli, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
+      <p class="note">Mitat: polvimuuri 0,89 m, polvimuurista polvimuuriin 4,0 m, pituus 4,2 m, terävä harja 2,2 m keskellä. Laatikoston puoleisen päätyseinän pinnassa on vaakapalkki ilman vinotukia (päätyvaneri kulkee sen yli). Vinotuet 34° pystystä 1 m ja 2 m päätyseinästä, jolloin 2,44 m seinä ulottuu hieman toisen tuen yli, juuret 15 cm polvimuurista. Seinä nousee harjaan asti, ja vaakapalkit menevät paneelin yläosan läpi. Huoneen kapeneva peräosa puuttuu mallista.</p>
     </div>
     <div class="box">
       <h2>Näytä osat</h2>
@@ -213,7 +213,8 @@ function geom(){
   L=2440;while(L>1500){hTopG=fit(L);if(KICK+L*CS+18/SN<=hTopG-100)break;L-=10;}
   sP=L*SN;zP=KICK+L*CS;
 }
-const strutXs=()=>{const a=[24-xe];for(let k=1;k*TSP<=ROOML-1000;k++)a.push(k*TSP-xe);return a;};
+const collarXs=()=>[24-xe,...strutXs()];
+const strutXs=()=>{const a=[];for(let k=1;k*TSP<=ROOML-1000;k++)a.push(k*TSP-xe);return a;};
 function buildWall(){
   geom();
   WALLG.forEach(g=>{const G=groups[g];while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();}});
@@ -255,11 +256,9 @@ function buildWall(){
     for(let k=0;k<nb;k++){const sb=24+(SEND-48)*k/(nb-1);bs.push(sb);
       const h=Math.min(top(sb-24),top(sb+24))-10;
       addBox('runko','paatyrima',box(-EPX+48,-18,sb-24,sb+24,0,h),COL.tuet);
-      // takaosa (48) lovetaan päätyseinän vinotuen ja vaakapalkin kohdalta
-      const sf=-gap+TFOOT,zs0=Math.max(0,(sb-24-sf)/tS-5),zs1=Math.min(Hc,(sb+24-sf+dh)/tS+5);
-      const cs0=-gap+(Hc-KNEE)/tkR(),hb=sb+24>cs0?Hc-5:h;
-      const segs=zs1>zs0?[[0,zs0],[zs1,hb]]:[[0,hb]];
-      segs.forEach(([a,b])=>{if(b-a>20)addBox('runko','paatyrima',box(-EPX,-EPX+48,sb-24,sb+24,a,Math.min(b,h)),COL.tuet);});}
+      // takaosa (48) lovetaan päätyseinän vaakapalkin kohdalta
+      const cs0=-gap+(Hc-KNEE)/tkR(),hb=sb+24>cs0?Math.min(h,Hc-5):h;
+      addBox('runko','paatyrima',box(-EPX,-EPX+48,sb-24,sb+24,0,hb),COL.tuet);}
     let area=0;for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];}area=Math.abs(area)/2;
     const inside=(s,z)=>{let c=false;for(let k=0,m=pts.length-1;k<pts.length;m=k++){const [a1,b1]=pts[k],[a2,b2]=pts[m];if((b1>z)!==(b2>z)&&s<(a2-a1)*(z-b1)/(b2-b1)+a1)c=!c;}return c;};
     const nutsE=[];for(let s=100;s<SEND-50;s+=200)for(let z=300;z<2400;z+=200)
@@ -317,7 +316,7 @@ function buildWall(){
    {id:'paneeli',n:'Paneelivaneri, levyt vaakaan',q:'2',m:(L<2440?`18×1220×2440, ylempi sahataan 1220 → ${L-1220}`:'18×1220×2440')+(nNotch?`, ylempään ${nNotch} lovea 48×${Math.round(dB-dA)} vaakapalkeille`:', ei sahausta'),mat:'koivu BB/WG',g:'paneeli'},
    {id:'kikkerivaneri',n:kickFromRest?'Kikkerivaneri ylemmän levyn hukkapalasta':'Kikkerivaneri',q:'1',m:`18×${KICK}×${W}`,mat:kickFromRest?'koivu BB/WG':'koivu BB/WG tai muu 18 mm levy',g:'paneeli'},
    ...(EP?[{id:'paatyvaneri',n:'Päätyseinän kiipeilyvaneri, pystyssä koolausrimojen päällä',q:String(EP.sheets),m:`18×1220×2440, pinta-ala n. ${(EP.area/1e6).toFixed(1).replace('.',',')} m²`,mat:'koivu BB/WG',g:'paneeli'},
-    {id:'paatyrima',n:'Koolausrima päätyseinään syrjällään, takareuna lovetaan päätyseinän vinotuen ja vaakapalkin kohdalta',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
+    {id:'paatyrima',n:'Koolausrima päätyseinään syrjällään, takareuna lovetaan päätyseinän vaakapalkin kohdalta',q:String(EP.nb),m:`48×98, pisin ${EP.hMax}`,mat:'C24',g:'runko'}]:[]),
    {id:'tmutteri',n:'T-mutteri',q:String(nN),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin${nE?`, ${nE} päätyseinään`:''}`,mat:'teräs',g:'tmutterit'}
   ];
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
@@ -352,8 +351,8 @@ function buildRoom(){
   rmesh('x',gable,x0-60,x0,GREY,0.1);rmesh('x',gable,x1,x1+60,GREY,0.1);
   const cs0=sk+(Hc-KNEE)/tk,cs1=sk2-(Hc-KNEE)/tk;
   const sf=sk+TFOOT,sf2=sk2-TFOOT,top=Hc*tS;
+  collarXs().forEach(c=>rmesh('x',[[cs0,Hc],[cs1,Hc],[cs1,Hc+148],[cs0,Hc+148]],c-24,c+24,WHITE,0.85));
   strutXs().forEach(c=>{
-    rmesh('x',[[cs0,Hc],[cs1,Hc],[cs1,Hc+148],[cs0,Hc+148]],c-24,c+24,WHITE,0.85);
     rmesh('x',[[sf-dh,0],[sf,0],[sf+top,Hc],[sf-dh+top,Hc]],c-24,c+24,WHITE,0.85);
     rmesh('x',[[sf2,0],[sf2+dh,0],[sf2+dh-top,Hc],[sf2-top,Hc]],c-24,c+24,WHITE,0.85);
   });
