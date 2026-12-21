@@ -86,7 +86,7 @@ tr:last-child td{border-bottom:0}
     <div class="box">
       <h2>Seinän kulma</h2>
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
-        <button data-a="35" aria-pressed="true">35°</button><button data-a="40" aria-pressed="false">40°</button><button data-a="45" aria-pressed="false">45°</button>
+        <button data-a="35" aria-pressed="true">35°</button><button data-a="38" aria-pressed="false">38°</button><button data-a="40" aria-pressed="false">40°</button><button data-a="45" aria-pressed="false">45°</button>
       </div>
       <h2 style="margin-top:14px">Paneelin vanerilevyt</h2>
       <div class="seg" id="levs" role="group" aria-label="Vanerilevyjä paneeliin">
@@ -195,7 +195,7 @@ const box=(x0,x1,s0,s1,z0,z1)=>['s',[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],s0,s1];
 function addBox(group,part,b,color){add(group,part,b[0],b[1],b[2],b[3],color);}
 
 const W=2240,V3=(x,s,z)=>new T.Vector3(x,z,s);
-const CFG={35:{L:2650,h:98,gap:1000},40:{L:2850,h:148,gap:950},45:{L:3050,h:148,gap:650}};
+const CFG={35:{L:2650,h:98,gap:1000},38:{L:2750,h:148,gap:950},40:{L:2850,h:148,gap:950},45:{L:3050,h:148,gap:650}};
 let deg=35,lev=3,topH=0,GEO=null,nuts=null,sel=null;
 const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
