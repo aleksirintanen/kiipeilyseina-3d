@@ -92,6 +92,10 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="levs" role="group" aria-label="Vanerilevyjä paneeliin">
         <button data-l="2" aria-pressed="false">2 levyä</button><button data-l="3" aria-pressed="true">3 levyä</button>
       </div>
+      <h2 style="margin-top:14px">Topout-lauta</h2>
+      <div class="seg" id="tops" role="group" aria-label="Topout-laudan korkeus">
+        <button data-t="0" aria-pressed="true">Ei</button><button data-t="150" aria-pressed="false">15 cm</button><button data-t="200" aria-pressed="false">20 cm</button>
+      </div>
       <p class="note" id="cfgnote"></p>
     </div>
     <div class="box">
@@ -192,7 +196,7 @@ function addBox(group,part,b,color){add(group,part,b[0],b[1],b[2],b[3],color);}
 
 const W=2240,V3=(x,s,z)=>new T.Vector3(x,z,s);
 const CFG={35:{L:2650,h:98,gap:1000},40:{L:2850,h:148,gap:950},45:{L:3050,h:148,gap:650}};
-let deg=35,lev=3,GEO=null,nuts=null,sel=null;
+let deg=35,lev=3,topH=0,GEO=null,nuts=null,sel=null;
 const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
 const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat'];
@@ -214,6 +218,9 @@ function buildWall(){
   for(let k=0;k<NR;k++){const x=cx(k);add('kaaret','kaari','x',RAF,x-24,x+24,COL.kaaret);
     addBox('kikkeri','pystytuki',box(x-24,x+24,-116,-18,48,KICK-48),COL.kikkeri);}
   add('kaaret','otsapalkki','x',[F(L,18),F(L+48,18),F(L+48,oT),F(L,oT)],0,W,COL.runko);
+  // topout-lauta: pystysuora vaneri otsapalkin etukulman edessä
+  const sTF=F(L+48,18)[0];
+  if(topH)addBox('paneeli','topout',box(0,W,sTF,sTF+18,zP,zP+topH),COL.paneeli);
   // vaneri
   const segs=[[0,1220],[1220,2440]];if(L>2440)segs.push([2440,L]);
   segs.forEach(([a,b])=>add('paneeli','paneeli','x',[F(a),F(b),F(b,18),F(a,18)],0,W,COL.paneeli));
@@ -242,7 +249,7 @@ function buildWall(){
   // T-mutterit
   const COLS=[];for(let k=0;k<NR-1;k++)for(const f of[.25,.5,.75])COLS.push(cx(k)+pitch*f);
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
-  const nN=COLS.length*(DR.length+1);
+  const nN=COLS.length*(DR.length+1)+(topH?COLS.length:0);
   const nutGeo=new T.CylinderGeometry(10,10,3,12);
   nuts=new T.InstancedMesh(nutGeo,new T.MeshLambertMaterial({color:0x333333}),nN);
   const m4=new T.Matrix4(),one=new T.Vector3(1,1,1);
@@ -251,6 +258,7 @@ function buildWall(){
   let i=0;
   COLS.forEach(x=>{DR.forEach(d=>{const [s,z]=F(d,-1.5);m4.compose(new T.Vector3(x,z,s),qFace,one);nuts.setMatrixAt(i++,m4);});
     m4.compose(new T.Vector3(x,KICK/2,1.5),qKick,one);nuts.setMatrixAt(i++,m4);});
+  if(topH)COLS.forEach(x=>{m4.compose(new T.Vector3(x,zP+topH/2,sTF+16.5),qKick,one);nuts.setMatrixAt(i++,m4);});
   nuts.userData.part='tmutteri';groups.tmutterit.add(nuts);pickables.push(nuts);
   // oikea päätyseinä: vaneri reunakaaren alla, tuet seinän puolella
   const zF=s=>KICK+s*CS/SN;
@@ -268,9 +276,9 @@ function buildWall(){
   sideNuts.count=SNUT.length;sideNuts.userData.part='tmutteri';groups.tmutterit.add(sideNuts);pickables.push(sideNuts);
   const sideArea=(KICK-48+(zP-48))/2*sP/1e6;
   // mitat
-  const tops=[Ot,F(L+48,oT),F(L+48,18)];
-  const HT=Math.round(Math.max(...tops.map(p=>p[1]))),sFront=Math.max(sP,F(L+48,0)[0]);
-  const D=Math.round(sP+166),WT=W+96;
+  const tops=[Ot,F(L+48,oT),F(L+48,18),...(topH?[[sTF,zP+topH],[sTF+18,zP+topH]]:[])];
+  const HT=Math.round(Math.max(...tops.map(p=>p[1]))),sFront=Math.max(sP,F(L+48,0)[0],topH?sTF+18:0);
+  const D=Math.round(Math.max(sP,topH?sTF+18:0)+166),WT=W+96;
   const dimPts=[],extPts=[];
   const dim=(a,b,txt,tk)=>{dimPts.push(a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk));lab(a.clone().add(b).multiplyScalar(0.5),txt);};
   const ext=(a,b)=>extPts.push(a,b);
@@ -302,6 +310,7 @@ function buildWall(){
   PARTS=[
    {id:'kaari',n:'Kaari',q:'5',m:`48×${h}, aihio ${up50(rafLen+30)}, valmis n. ${up10(rafLen)}. Yläpää suorakulmaan kaaresta, alapää vaakaan kikkerin palkille.`,mat:'C24',g:'kaaret'},
    {id:'otsapalkki',n:'Otsapalkki kaarten päissä, vanerin yläreunan tasalla',q:'1',m:`48×${h}×${W}`,mat:'C24',g:'kaaret'},
+   ...(topH?[{id:'topout',n:'Topout-lauta, pystysuora, ruuvataan otsapalkkiin viistetyn taustariman (48×48) kautta',q:'1',m:`18×${topH}×${W}`,mat:'koivu BB/WG, kaista hukkapalasta',g:'paneeli'}]:[]),
    {id:'kulmarauta',n:'Kulmarauta tai palkkikenkä, kaari otsapalkkiin',q:'10',m:'2 per kaari, ankkurinaulat tai -ruuvit',mat:'kuumasinkitty',g:'kaaret'},
    {id:'tolppa',n:'Tolppa reunakaaren ulkokyljessä, yläpää viistetty kaaren mukaan',q:'2',m:`48×148×${up10(postLen)}`,mat:'C24',g:'runko'},
    {id:'pultti',n:'Pultti, reunakaari tolppaan',q:'4',m:'M12×130, aluslevyt ja lukkomutteri',mat:'kuumasinkitty',g:'runko'},
@@ -316,7 +325,7 @@ function buildWall(){
    {id:'sivuvaneri',n:'Oikean päädyn sivuvaneri reunakaaren alla, kahtena palana (sauma tuen kohdalla)',q:'2',m:`18, yhteensä kolmio n. ${Math.round(sP)}×${Math.round(zP-48)}`,mat:'koivu BB/WG',g:'paneeli'},
    {id:'sivutuki',n:'Sivuvanerin tuki tolpan ja seinän välissä, ruuvataan reunakaaren kylkeen',q:'3',m:`48×98, pituudet n. ${studLens.join(', ')}`,mat:'C24',g:'runko'},
    {id:'kikkerivaneri',n:'Kikkerivaneri, ulkopäihin lovi 100×48 sivulattiapalkin kohdalle',q:'2',m:`18×${KICK}×1120`,mat:'koivu BB/WG',g:'paneeli'},
-   {id:'tmutteri',n:'T-mutteri',q:String(nN+SNUT.length),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin (rivi 125 mm korkeudella), ${SNUT.length} sivuseinään`,mat:'teräs',g:'tmutterit'}
+   {id:'tmutteri',n:'T-mutteri',q:String(nN+SNUT.length),m:`M10, ${COLS.length}×${DR.length} paneeliin, ${COLS.length} kikkeriin (rivi ${KICK/2} mm korkeudella), ${topH?`${COLS.length} topout-laudalle, `:''}${SNUT.length} sivuseinään`,mat:'teräs',g:'tmutterit'}
   ];
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
   document.getElementById('h1').textContent=`Kiipeilyseinä ${deg}°, 3D-malli`;
@@ -324,6 +333,8 @@ function buildWall(){
   document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, kaaret 48×${h} (5 kpl, k/k ${Math.round(pitch)}), yksinkertaiset tolpat. Paneeliin ${lev} vanerilevyä${extra>0?` (kolmannesta ${extra} mm yläkaista)`:''}. Päätyseinä: ${sideSheets?`${sideSheets} lisälevy${sideSheets>1?'ä':''}`:'mahtuu kolmannen levyn jämästä'}.`;
   document.querySelectorAll('#angs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===deg)));
   document.querySelectorAll('#levs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===lev)));
+  document.querySelectorAll('#tops button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===topH)));
+  if(topH)document.getElementById('cfgnote').textContent+=` Yläreunassa ${topH} mm pystysuora topout-lauta.`;
   const xr=document.getElementById('xray').checked;plyMats.forEach(m=>{m.transparent=xr;m.opacity=xr?0.3:1;m.depthWrite=!xr;});
 }
 const ROOM={w0:W+63-3300,w1:W+63,depth:4200,knee:800,right:3100,door0:3260,door1:4070,left:2300};
@@ -456,6 +467,7 @@ document.getElementById('obj').addEventListener('click',async()=>{
 
 document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{deg=+b.dataset.a;gap=CFG[deg].gap;gapIn.value=gap;buildWall();buildRoom();}));
 document.querySelectorAll('#levs button').forEach(b=>b.addEventListener('click',()=>{lev=+b.dataset.l;buildWall();buildRoom();}));
+document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{topH=+b.dataset.t;buildWall();buildRoom();}));
 buildWall();buildRoom();
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(stage);size();

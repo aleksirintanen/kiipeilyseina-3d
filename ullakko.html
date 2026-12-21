@@ -86,7 +86,10 @@ tr:last-child td{border-bottom:0}
     <div class="box">
       <h2>Seinä</h2>
       <p class="note" style="margin-top:0">Yläpää on kiinni harjassa, joten kulma tulee kikkerin paikasta: siirrä kikkeriä säätimellä "Kikkerin etupinnasta polvimuuriin".</p>
-      <label class="sl"><input type="checkbox" id="topo"> Topout-lauta 15 cm yläreunaan (pystysuora)</label>
+      <h2 style="margin-top:10px">Topout-lauta</h2>
+      <div class="seg" id="tops" role="group" aria-label="Topout-laudan korkeus">
+        <button data-t="0" aria-pressed="true">Ei</button><button data-t="150" aria-pressed="false">15 cm</button><button data-t="200" aria-pressed="false">20 cm</button>
+      </div>
       <label class="sl"><input type="checkbox" id="cave"> Luola: toinen seinä vastakkaiselle polvimuurille</label>
       <div id="caveopts" hidden>
         <label class="sl" for="gapB">Toisen seinän kikkeri polvimuurista <output id="gapBv">660 mm</output></label>
@@ -204,7 +207,7 @@ const H=148,KICK=150,HALF=2000,KNEE=890,ROOML=4200,TSP=1000,TFOOT=150,TANG=34,TD
 const tS=Math.tan(TANG*Math.PI/180),dh=TD/Math.cos(TANG*Math.PI/180),oT=18+H;
 let deg=40,gap=420,Hc=1850,Hr=2200,xe=116,endOn=true;
 const EPX=116;let SEND=2000,cave=false,NOTE='',topOn=false,hBotT=0;
-const TOPH=150;
+let TOPH=0;
 let SN,CS,L,sP,zP,F,zOut,zIn,sOutAt,pitch,cx,hTopG,sStar=0,gapB=660,degB=35;
 const fd=v=>v.toFixed(1).replace('.',',');
 const tkR=()=>(Hr-KNEE)/HALF,zRoofW=s=>Hr-Math.abs(s-(HALF-gap))*tkR();
@@ -215,7 +218,7 @@ function geom(){
   if(topOn){hTopG=Hr-96*tk-3;hBotT=hTopG-148;sP=sC+18;}
   const set=zp=>{const th=Math.atan2(sP,zp-KICK);SN=Math.sin(th);CS=Math.cos(th);deg=th*180/Math.PI;L=Math.hypot(sP,zp-KICK);zP=zp;};
   let zp=hTopG-130;
-  if(topOn)set(hBotT);else{for(let k=0;k<8;k++){set(zp);zp=hTopG-100-18/SN;}set(zp);}
+  if(topOn)set(hTopG-TOPH);else{for(let k=0;k<8;k++){set(zp);zp=hTopG-100-18/SN;}set(zp);}
   // alle 15 mm vajaa paneeli pyöristetään täysiin levyihin (yläliitoksen päällekkäisyys pienenee vähän)
   if(L>2425&&L<2440)set(KICK+Math.sqrt(2440**2-sP**2));
   F=(d,o=0)=>[d*SN-o*CS,KICK+d*CS+o*SN];
@@ -251,6 +254,7 @@ function buildWall(){
   document.getElementById('h1').textContent=cave?`Ullakon kiipeilyluola ${fd(deg)}° + ${fd(degB)}°, 3D-malli`:`Ullakon kiipeilyseinä ${fd(deg)}°, 3D-malli`;
   document.getElementById('cfgnote').textContent=cave?`Seinä 1: ${NA} Toinen seinä: ${NB}`:NA;
   mat3.forEach(o=>o.visible=cave);
+  document.querySelectorAll('#tops button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===TOPH)));
   const xr=document.getElementById('xray').checked;plyMats.forEach(m=>{m.transparent=xr;m.opacity=xr?0.3:1;m.depthWrite=!xr;});
 }
 function buildOne(skipHdr){
@@ -457,8 +461,8 @@ const gapIn=document.getElementById('gap'),hcIn=document.getElementById('hc'),xe
 gapIn.addEventListener('input',()=>{gap=+gapIn.value;buildWall();buildRoom();});
 hcIn.addEventListener('input',()=>{Hc=+hcIn.value;buildWall();buildRoom();});
 xeIn.addEventListener('input',()=>{xe=+xeIn.value;buildWall();buildRoom();});
-document.getElementById('topo').addEventListener('change',e=>{topOn=e.target.checked;buildWall();buildRoom();});
-document.getElementById('cave').addEventListener('change',e=>{cave=e.target.checked;const tp=document.getElementById('topo');tp.disabled=cave;if(cave){tp.checked=false;topOn=false;}document.getElementById('caveopts').hidden=!cave;buildWall();buildRoom();});
+document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{if(cave)return;TOPH=+b.dataset.t;topOn=TOPH>0;buildWall();buildRoom();}));
+document.getElementById('cave').addEventListener('change',e=>{cave=e.target.checked;document.querySelectorAll('#tops button').forEach(b=>b.disabled=cave);if(cave){topOn=false;TOPH=0;}document.getElementById('caveopts').hidden=!cave;buildWall();buildRoom();});
 document.getElementById('gapB').addEventListener('input',e=>{gapB=+e.target.value;document.getElementById('gapBv').textContent=gapB+' mm';buildWall();buildRoom();});
 document.getElementById('endp').addEventListener('change',e=>{endOn=e.target.checked;xeIn.disabled=endOn;if(endOn){xe=EPX;xeIn.value=EPX;}buildWall();buildRoom();});
 const hrIn=document.getElementById('hr');hrIn.addEventListener('input',()=>{Hr=+hrIn.value;buildWall();buildRoom();});
