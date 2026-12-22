@@ -105,7 +105,7 @@ tr:last-child td{border-bottom:0}
   <aside>
     <div class="box">
       <h2>Valmiit paketit</h2>
-      <p class="note" style="margin-top:0">Leveys 2,24 m, topout 15 cm, huoltoluukku sekä paikka hangboardille ja leuanvetotangolle. Kummallakin on oma ostoslista ja sahausohje.</p>
+      <p class="note" style="margin-top:0">Leveys 2,24 m, topout 15 cm sekä paikka hangboardille ja leuanvetotangolle. Takatilaan pääsee vasemman reunan aukosta. Kummallakin on oma ostoslista ja sahausohje.</p>
       <div class="seg" id="presets" role="group" aria-label="Valmis paketti"><button data-p="38" aria-pressed="false">38° seinä</button><button data-p="40" aria-pressed="false">40° seinä</button></div>
       <p style="margin:12px 0 0">Ostos- ja sahausohje: <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-38.html">38°</a> tai <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-40.html">40°</a></p>
       <p class="note" id="presetnote" role="status"></p>
@@ -975,7 +975,7 @@ document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;b
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
 function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString();}
 // valmis paketti, jolle on ohje-38.html tai ohje-40.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
-const PRESETS={38:'a=38&l=3&w=2240&t=150&h=1&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=1&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
+const PRESETS={38:'a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
 function presetState(qs){const a=new URLSearchParams(qs),on=Object.keys(PRESETS).find(n=>{const b=new URLSearchParams(PRESETS[n]);return ['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));});
   document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===on)));document.getElementById('presetnote').textContent=on?`Malli näyttää nyt ${on}° paketin.`:'Mallissa on nyt eri valinnat, joten ohjeiden mitat eivät päde siihen.';}
 function saveURL(){const qs=stateQS();presetState(qs);try{history.replaceState(null,'','?'+qs);}catch(e){}

@@ -39,24 +39,24 @@ table{border-collapse:collapse;width:100%;max-width:520px;font-variant-numeric:t
 a{color:inherit}footer{padding:24px 0 50px}
 </style></head><body>
 <header><div class="w"><h1>Kiipeilyseinän 38° ostos- ja sahauslista</h1>
-<p>38° seinä, leveys 2240, topout 150, huoltoluukku ja portaali hangboardille. Kaupassa sahataan vain kuljetusmittaan, tarkat mitat ja kulmat kotona. Mitat pätevät vain tähän yhdistelmään. <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/?a=38&l=3&w=2240&t=150&h=1&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500">Avaa 3D-malli</a></p>
+<p>38° seinä, leveys 2240, topout 150 ja portaali hangboardille. Takatilaan pääsee vasemman reunan aukosta. Kaupassa sahataan vain kuljetusmittaan, tarkat mitat ja kulmat kotona. Mitat pätevät vain tähän yhdistelmään. <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/?a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500">Avaa 3D-malli</a></p>
 <div class="sum" id="sum"></div></div></header>
 <nav aria-label="Osiot"><div class="w"><a href="#ostokset">Ostokset</a><a href="#levyt">Levysahaus</a><a href="#lankut">Lankut</a><a href="#kotona">Kotona</a></div></nav>
 <main class="w">
 <section id="ostokset"><h2>Ostokset</h2><p class="m">Hinnat bauhaus.fi 22.12.2026. Myymälän hinta ja saldo voivat poiketa. Ruksit tallentuvat tähän selaimeen.</p><div class="cols" id="shop"></div></section>
 <section id="levyt"><h2>Levysahaus: näytä tämä palvelupisteellä</h2>
-<p>Neljä 18 mm levyä, 1220×2440. Kahdeksan suoraa leikkausta, 5 € / leikkaus. Kotiin jää 5–10 mm työvaraa.</p>
+<p>Neljä 18 mm levyä, 1220×2440. Kuusi suoraa leikkausta, 5 € / leikkaus. Kotiin jää 5–10 mm työvaraa.</p>
 <p><button id="copy">Kopioi sahaustilaus tekstinä</button> <span id="msg" role="status" class="m"></span></p>
 <p class="key"><span><i style="background:var(--cut)"></i>kaupan leikkaus</span><span><i style="background:var(--ply)"></i>valmis osa, sahataan kotona</span><span><i style="background:var(--waste)"></i>työvara ja hukka</span></p>
 <div class="sheets" id="sheets"></div></section>
 <section id="lankut"><h2>Lankut: yksi katkaisu kappaleelta</h2>
 <p>Bauhaus ei sahaa puutavaraa, mutta Drive-in-hallissa on käsisahat, joilla saat katkaista ostamasi lankut itse. Katkaise jokainen 5400 mm lankku kerran punaisesta kohdasta ja kirjoita tunnus molempiin kappaleisiin.</p>
-<p>Pisin kappale on 3300 mm. Valitse suorimmat ja vähäoksaisimmat lankut kaariin (P4–P7) ja yläpalkkiin (P1–P2).</p>
-<div class="cols"><div id="b148"><h3>48×148 C24, 7 lankkua</h3></div><div id="b98"><h3>48×98 C24, 2 lankkua</h3></div></div></section>
+<p>Pisin kappale on 3300 mm. Valitse suorimmat ja vähäoksaisimmat lankut kaariin (P4–P8) ja yläpalkkiin (P1–P2). Kappaleet P7b ja P8b jäävät varalle.</p>
+<div class="cols"><div id="b148"><h3>48×148 C24, 8 lankkua</h3></div><div id="b98"><h3>48×98 C24, 2 lankkua</h3></div></div></section>
 <section id="kotona"><h2>Tarkat sahaukset kotona</h2>
 <div class="warn"><p><b>Mittaa ennen sahausta.</b> Katon vara on mallissa vain 24 mm ja portaalitolpan vara seinään 25 mm. Tarkista huoneen korkeus, katon kaltevuus ja leveys. Sahaa ensin yksi kaari ja sovita se ennen kuin sahaat muut.</p></div>
 <div class="cols" id="home"></div>
-<h3>Kaaren kulmapisteet</h3><p class="m">Merkitse pisteet 2921 mm mittaan. Matka alapäästä pitkin lankkua ja korkeus lankun alareunasta. Sama kuvio neljään kaareen. Katkaistussa kaaressa (1575 mm) yläpää on sama ja alapää suora.</p>
+<h3>Kaaren kulmapisteet</h3><p class="m">Merkitse pisteet 2921 mm mittaan. Matka alapäästä pitkin lankkua ja korkeus lankun alareunasta. Sama kuvio kaikkiin viiteen kaareen.</p>
 <table><thead><tr><th>Piste</th><th>Alapäästä</th><th>Yläpäästä</th><th>Reunasta</th></tr></thead><tbody id="kp"></tbody></table>
 <h3>Huomioitavaa</h3>
 <p><b>Sidekaista on 2964 mm</b>, eli pidempi kuin levy. Se tehdään kahdesta palasta, joiden sauma peitetään 400 mm limityspalalla (liima ja ruuvit). Sauman kohdalla paksuus on 36 mm, joten sijoita se patjan alle.</p>
@@ -70,23 +70,23 @@ const B='https://www.bauhaus.fi/',eur=v=>v.toFixed(2).replace('.',',')+' €',$=
 const shop=[
 ['Puu ja levyt',[
  ['Koivuvaneri BB/WG 18×1220×2440','tuotenro 1555808, à 119,00 €. Valitse 18 mm',4,'levyä',119,'koivuvaneri-1220-x-2440-mm-bb-wg-eri-paksuuksia'],
- ['Runkotolppa C24 48×148×5400','tuotenro 1556221, à 22,63 €',7,'kpl',22.63,'runkotolppa-c24-48-x-148-x-5400-mm-mitallistettu'],
+ ['Runkotolppa C24 48×148×5400','tuotenro 1556221, à 22,63 €',8,'kpl',22.63,'runkotolppa-c24-48-x-148-x-5400-mm-mitallistettu'],
  ['Runkotolppa C24 48×98×5400','tuotenro 1556217, à 15,07 €',2,'kpl',15.07,'runkotolppa-c24-48-x-98-x-5400-mm-mitallistettu'],
  ['Halpa rima tai lauta, noin 3 m','väliaikainen tuki tolppien jalkojen väliin kokoamisen ajaksi',1,'kpl'],
- ['Levysahaus','5 € / leikkaus, hinta voi vaihdella tavarataloittain',8,'leikk.',5,'palvelut/levynleikkaus']]],
+ ['Levysahaus','5 € / leikkaus, hinta voi vaihdella tavarataloittain',6,'leikk.',5,'palvelut/levynleikkaus']]],
 ['Liitokset',[
  ['Kulmalevy Essve 90×90×65×2,0 vahvistettu CE','à 2,50 €. Kaaret 10, tolppien jalat 4, yläpalkin nurkat 2, sidekaista 2, varalla 2',20,'kpl',2.5,'kulmalevy-essve-90-x-90-x-65-x-2-0-mm-vahv-ce'],
- ['Palkkikenkä Essve 48×136 CE','à 4,00 €. Luukun poikkipalkki 2, katkaistu kaari 1, hangboardin taustarima 1',4,'kpl',4,'palkkikenka-essve-48-x-136-ce'],
+ ['Palkkikenkä Essve 48×136 CE','4,00 €. Hangboardin taustarima portaalitolppaan',1,'kpl',4,'palkkikenka-essve-48-x-136-ce'],
  ['Sidoslevy sinkitty 80×240','à 3,15 €. Yläpalkin ja tolpan sauma ulkopuolelta',2,'kpl',3.15,'sidoslevy-sinkitty-80-x-240-mm'],
  ['Ankkuriruuvi Essve 5×40, 250 kpl','à 20,25 €. Kaikkiin rautoihin, jokainen reikä täyteen',2,'pkt',20.25,'ankkuriruuvi-essve-5-x-40-mm-250-kpl'],
  ['Puuruuvi Essve 5×60, 100 kpl','à 12,15 €. Vanerit runkoon',3,'pkt',12.15,'puuruuvi-essve-essdrive-cut-5-0-x-60-mm-uk-fzb-100'],
  ['Puurakenneruuvi 6×80, 100 kpl','14,90 €. Yläpalkin lankut yhteen',1,'pkt',14.9,'puurakenneruuvi-fix-master-ultra-c4-6-0x80-uppokanta-tx-100-kpl'],
- ['Puuruuvi Essve 6×120','30,35 €. Tarve noin 75 kpl, tarkista pakkauskoko',1,'pkt',30.35,'puuruuvi-essdrive-essve-6-0-x-120-uppokanta'],
- ['Puuliima Kiilto B3, 3/4 l','17,90 €. Yläpalkki, topout, luukun jäykiste ja sidekaista',1,'kpl',17.9,'puuliima-kiilto-b3-3-4-l']]],
+ ['Puuruuvi Essve 6×120','30,35 €. Tarve noin 80 kpl, tarkista pakkauskoko',1,'pkt',30.35,'puuruuvi-essdrive-essve-6-0-x-120-uppokanta'],
+ ['Puuliima Kiilto B3, 3/4 l','17,90 €. Yläpalkki, topout ja sidekaista',1,'kpl',17.9,'puuliima-kiilto-b3-3-4-l']]],
 ['Etsi hyllystä tai kysy',[
  ['Pultti M12×130, 2 aluslevyä ja lukkomutteri','kuumasinkitty, reunakaari tolppaan',1,'sarja'],
- ['Uppokantapultti M8×40','luukun kiinnitys',12,'kpl'],
- ['Kierreholkki M8 puuhun','luukun pulttien vastakappaleet',12,'kpl'],
+ null,
+ null,
  ['Kansiruuvi 8×100 ja aluslevy','leuanvetotangon kannakkeet',8,'kpl'],
  ['Teräsputki Ø32, pituus 1008','leuanvetotanko, katkaisu kotona tai kaupassa',1,'kpl']]],
 ['Kiipeilykaupasta',[
@@ -94,40 +94,40 @@ const shop=[
  ['Hangboard','enintään 600 mm leveä',1,'kpl'],
  ['Leuanvetotangon koukkukannake, 300 mm ulos','avoin koukku Ø32 putkelle',2,'kpl']]],
 ['Tarkista kotoa',[
- ['Terät ja kärjet','poranterät 12 ja 13 mm, kierreholkin terä, TX20-, TX25- ja TX30-kärjet','',''],
+ ['Terät ja kärjet','poranterät 12 ja 13 mm, TX20-, TX25- ja TX30-kärjet','',''],
  ['Sahat ja apuvälineet','käsisirkkeli ja ohjainkisko, jiirisaha, käsisaha, puristimet, 150-hiomapaperi','',''],
  ['Kauppaan mukaan','mittanauha, kynä, teippiä tunnuksiin, työkäsineet, kuormaliinat','','']]]];
-let tot=0;shop.forEach(g=>g[1].forEach(r=>{if(r[4])tot+=r[2]*r[4];}));
-const kg=4*37.5+7*5.4*3.27+2*5.4*2.16;
-$('sum').innerHTML=[[Math.round(tot)+' €','hinnoitellut rivit yhteensä'],['4 levyä','18 mm koivuvaneri'],['7 + 2 lankkua','48×148 ja 48×98, 5,4 m'],['3300 mm','pisin kuljetettava kappale'],[Math.round(kg/10)*10+' kg','puu ja levyt yhteensä']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+let tot=0;shop.forEach(g=>g[1].forEach(r=>{if(r&&r[4])tot+=r[2]*r[4];}));
+const kg=4*37.5+8*5.4*3.27+2*5.4*2.16;
+$('sum').innerHTML=[[Math.round(tot)+' €','hinnoitellut rivit yhteensä'],['4 levyä','18 mm koivuvaneri'],['8 + 2 lankkua','48×148 ja 48×98, 5,4 m'],['3300 mm','pisin kuljetettava kappale'],[Math.round(kg/10)*10+' kg','puu ja levyt yhteensä']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
 let n=0;const row=(k,b,s,q)=>`<li><label><input type="checkbox" id="${k}"><span class="t"><b>${b}</b><small>${s}</small></span><span class="q">${q}</span></label></li>`;
-$('shop').innerHTML=shop.map((g,i)=>`<div><h3>${g[0]}</h3><ul>${g[1].map((r,j)=>row(`o${i}-${j}`,r[5]?`<a href="${B+r[5]}">${r[0]}</a>`:r[0],r[1],r[2]?`${r[2]} ${r[3]}`:'')).join('')}</ul></div>`).join('');
+$('shop').innerHTML=shop.map((g,i)=>`<div><h3>${g[0]}</h3><ul>${g[1].map((r,j)=>!r?'':row(`o${i}-${j}`,r[5]?`<a href="${B+r[5]}">${r[0]}</a>`:r[0],r[1],r[2]?`${r[2]} ${r[3]}`:'')).join('')}</ul></div>`).join('');
 
 const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const sheets=[
 {n:'V1',cuts:[[2245,0,2245,1220]],parts:[[R(0,0,2240,1220),'V1a Paneelin ylärivi<br>2240×1220',1120,610],[R(2249,0,150,1120),'V1b Kikkeri 150×1120',2324,560,1]],do:['Poikki 2245 mm kohdalta','Molemmat palat mukaan: 2245×1220 ja noin 190×1220']},
-{n:'V2',cuts:[[577,0,577,1220],[1158,0,1158,1220],[2263,0,2263,1220]],parts:[[R(0,0,572,1220),'V2a<br>Alarivi<br>572×1220',286,610],[R(581,0,572,1220),'V2b<br>Alarivi<br>572×1220',867,610],[R(1162,0,1096,1220),'V2c Huoltoluukku<br>1096×1220',1710,610],[R(2267,0,150,1120),'V2d Kikkeri 150×1120',2342,560,1]],do:['Poikki: 577, 577 ja 1101 mm palat','Loppupala noin 170×1220 mukaan']},
+{n:'V2',cuts:[[2245,0,2245,1220]],parts:[[R(0,0,2240,1220),'V2a Paneelin alarivi<br>2240×1220',1120,610],[R(2249,0,150,1120),'V2b Kikkeri 150×1120',2324,560,1]],do:['Poikki 2245 mm kohdalta','Molemmat palat mukaan: 2245×1220 ja noin 190×1220']},
 {n:'V3',cuts:[[0,1020,2440,1020]],parts:[[[[0,0],[976,0],[2269,1010],[0,1010]],'V3a Sivuvaneri, iso<br>1010×2269',760,560],[[[985,0],[1961,0],[1961,683],[1859,683]],'Sivuvaneri,<br>pieni<br>683×976',1690,235],[R(1975,0,300,298),'Nurkka',2125,149],[R(1975,310,300,298),'Nurkka',2125,459],[R(0,1024,2240,150),'V3b Topout-lauta 150×2240',1120,1099]],do:['Pitkittäin 1020 mm','Molemmat palat mukaan: 1020×2440 ja noin 195×2440. Vinot sahataan kotona']},
 {n:'V4',cuts:[[0,325,2440,325],[0,837,2440,837],[0,1001,2440,1001]],parts:[[R(0,0,1120,310),'V4a Yläkaista<br>1120×310',560,155],[R(1130,0,1120,310),'V4a Yläkaista<br>1120×310',1690,155],[R(0,329,972,498),'V4b Hangboardin<br>taustalevy 972×498',486,578],[R(985,329,524,150),'Sidekaista 524×150',2000,404],[R(985,490,400,150),'Limityspala 400×150',1960,565],[R(0,841,2440,150),'V4c Sidekaista 2440×150',1220,916]],do:['Pitkittäin: 325, 508 ja 160 mm kaistat','Loppukaista noin 215×2440 mukaan varalle']}];
 $('sheets').innerHTML=sheets.map(s=>`<figure><figcaption>Levy ${s.n}</figcaption><div class="sh"><svg viewBox="0 0 2440 1220" preserveAspectRatio="none" aria-hidden="true">${s.parts.map(p=>`<polygon points="${p[0].map(q=>q.join()).join(' ')}"/>`).join('')}${s.cuts.map(c=>`<line x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}"/>`).join('')}</svg>${s.parts.map(p=>`<span class="${p[4]?'v':''}" style="left:${p[2]/24.4}%;top:${p[3]/12.2}%">${p[1]}</span>`).join('')}</div><ol class="do">${s.do.map(d=>`<li>${d}</li>`).join('')}</ol></figure>`).join('');
-const order='Levysahaus, koivuvaneri 18 mm 1220×2440, 4 levyä. Mitat mm:\n'+sheets.map(s=>`${s.n}: ${s.do.join('. ')}.`).join('\n')+'\nYhteensä 8 suoraa leikkausta. Kaikki palat ja loppupalat mukaan.';
+const order='Levysahaus, koivuvaneri 18 mm 1220×2440, 4 levyä. Mitat mm:\n'+sheets.map(s=>`${s.n}: ${s.do.join('. ')}.`).join('\n')+'\nYhteensä 6 suoraa leikkausta. Kaikki palat ja loppupalat mukaan.';
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(order);$('msg').textContent='Kopioitu.';}catch(e){$('msg').textContent='Kopiointi ei onnistunut, näytä kuvat.';}};
 
-const boards={b148:[['P1',3300,[['Yläpalkki 3260',3260]],[['Sivulattia vasen 1874',1874]]],['P2',3300,[['Yläpalkki 3260',3260]],[['Sivulattia oikea 1859',1859]]],['P3',3000,[['Takalattia 2964',2964]],[['Tolppa 2271',2271]]],['P4',2950,[['Kaari 2921',2921]],[['Portaalitolppa 2271',2271]]],['P5',2950,[['Kaari 2921',2921]],[['Kikkeripalkki 2240',2240]]],['P6',2950,[['Kaari 2921',2921]],[['Katkaistu kaari 1575',1575]]],['P7',2950,[['Kaari 2921',2921]],[['Luukku-palkki 1048',1048],['Tausta-rima 924',924]]]],
-b98:[['S1',2460,[['Sivutuki 1860',1860],['497',497]],[['Sivutuki 1309',1309],['Luukun jäykiste 1090',1090],['54',285]]],['S2',2700,[...Array(5)].map(()=>['500',500]),[['500',500],['Vinotuki 762',762]]]]};
+const boards={b148:[['P1',3300,[['Yläpalkki 3260',3260]],[['Sivulattia vasen 1874',1874]]],['P2',3300,[['Yläpalkki 3260',3260]],[['Sivulattia oikea 1859',1859]]],['P3',3000,[['Takalattia 2964',2964]],[['Tolppa 2271',2271]]],['P4',2950,[['Kaari 2921',2921]],[['Portaalitolppa 2271',2271]]],['P5',2950,[['Kaari 2921',2921]],[['Kikkeripalkki 2240',2240]]],['P6',2950,[['Kaari 2921',2921]],[['Tausta-rima 924',924]]],['P7',2950,[['Kaari 2921',2921]],[]],['P8',2950,[['Kaari 2921',2921]],[]]],
+b98:[['S1',2460,[['Sivutuki 1860',1860],['497',497]],[['Sivutuki 1309',1309],['54',285]]],['S2',2700,[...Array(5)].map(()=>['500',500]),[['500',500],['500',500],['500',500],['Vinotuki 762',762]]]]};
 const bars=boards;
 for(const k in boards)$(k).insertAdjacentHTML('beforeend',boards[k].map(([id,c,a,b])=>{const seg=(L,len,last)=>{const u=L.reduce((s,p)=>s+p[1],0);return L.map((p,i)=>`<i style="width:${p[1]/54}%">${p[0]}</i>`).join('')+`<i class="x ${last?'':'c'}" style="width:${(len-u)/54}%;${last?'':'border-right:4px solid var(--cut)'}"></i>`;};
  return `<div class="bd"><label style="grid-template-columns:28px 1fr;padding:0;align-items:center"><input type="checkbox" id="k${id}"><b class="t">${id}: katkaise ${c} mm kohdalta (${id}a), loppu noin ${5400-c} (${id}b)</b></label><div class="bar">${seg(a,c)}${seg(b,5400-c,1)}</div></div>`;}).join(''));
 
 const home=[['Suorat katkaisut, 48×148',[
-['Yläpalkki 3260','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80, k/k 300 kahdessa rivissä), katkaise sitten','1'],['Takalattiapalkki 2964','P3a','1'],['Tolpat 2271','P3b ja P4b, molemmat täsmälleen samaan mittaan','2'],['Kikkerin vaakapalkki 2240','P5b','1'],['Sivulattiapalkit','P1b: vasen 1874, P2b: oikea 1859','2'],['Luukun poikkipalkki 1048','P7b','1'],['Hangboardin taustarima 924','P7b','1']]],
+['Yläpalkki 3260','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80, k/k 300 kahdessa rivissä), katkaise sitten','1'],['Takalattiapalkki 2964','P3a','1'],['Tolpat 2271','P3b ja P4b, molemmat täsmälleen samaan mittaan','2'],['Kikkerin vaakapalkki 2240','P5b','1'],['Sivulattiapalkit','P1b: vasen 1874, P2b: oikea 1859','2'],null,['Hangboardin taustarima 924','P6b','1']]],
 ['Vinot katkaisut, 48×148',[
-['Kaaret 2921','P4a–P7a. Alapää jiiri 38° ja kärjen viisto 52° käsisirkkelillä, yläpään lovi 38°/52° käsisahalla viimeistellen','4'],['Katkaistu keskikaari 1575','P6b. Yläpää kuten kaarissa, alapää suora','1']]],
+['Kaaret 2921','P4a–P8a. Alapää jiiri 38° ja kärjen viisto 52° käsisirkkelillä, yläpään lovi 38°/52° käsisahalla viimeistellen','5'],null]],
 ['48×98',[
-['Sivutuet 1860, 1309 ja 497','S1. Toinen pää suora, toinen 52° vino: lyhyt reuna 125 mm lyhyempi (1735, 1183 ja 372)','3'],['Luukun jäykiste 1090','S1b, suorat päät','1'],['Kikkerin pystytuet 54','S1b, suorat päät','5'],['Nurjahdustuet 500','S2. Mittaa kaarten väli ennen katkaisua','6'],['Portaalin vinotuki 762','S2b. Molemmat päät jiiri 45°, lyhyt reuna 566','1']]],
+['Sivutuet 1860, 1309 ja 497','S1. Toinen pää suora, toinen 52° vino: lyhyt reuna 125 mm lyhyempi (1735, 1183 ja 372)','3'],null,['Kikkerin pystytuet 54','S1b, suorat päät','5'],['Nurjahdustuet 500','S2. Mittaa kaarten väli ennen katkaisua','8'],['Portaalin vinotuki 762','S2b. Molemmat päät jiiri 45°, lyhyt reuna 566','1']]],
 ['Vanerit',[
-['Paneelin ylärivi 2240×1220','V1a','1'],['Alarivin sivupalat 572×1220','V2a ja V2b','2'],['Huoltoluukku 1093×1220','V2c. Mallissa 1096, sahaa 3 mm kapeammaksi, jotta luukku liikkuu','1'],['Yläkaistat 1120×310','V4a. Yläreunan viiste 38°: etupinta 310, takapinta 296','2'],['Topout-lauta 2240×150','V3b','1'],['Kikkerit 1120×150','V1b ja V2d. Kummankin ulkopäähän lovi 100×48, palat ovat toistensa peilikuvat','2'],['Sivuvaneri, iso 1010×2269','V3a. Matala reuna 976, vino sivu 1641 (52°)','1'],['Sivuvaneri, pieni 683×976','V3a. Matala reuna 102, vino sivu 1109 (52°). Sama pinta ylöspäin kuin isossa','1'],['Hangboardin taustalevy 972×498','V4b','1'],['Sidekaista 2440×150 + 524×150','V4c ja V4b, limityspala 400×150','1'],['L-nurkat 298×300','V3a. Haarojen leveys 48 ja 50','2']]]];
-$('home').innerHTML=home.map((g,i)=>`<div><h3>${g[0]}</h3><ul>${g[1].map((r,j)=>row(`h${i}-${j}`,r[0],r[1],r[2]+' kpl')).join('')}</ul></div>`).join('');
+['Paneelin ylärivi 2240×1220','V1a','1'],['Paneelin alarivi 2240×1220','V2a','1'],null,['Yläkaistat 1120×310','V4a. Yläreunan viiste 38°: etupinta 310, takapinta 296','2'],['Topout-lauta 2240×150','V3b','1'],['Kikkerit 1120×150','V1b ja V2b. Kummankin ulkopäähän lovi 100×48, palat ovat toistensa peilikuvat','2'],['Sivuvaneri, iso 1010×2269','V3a. Matala reuna 976, vino sivu 1641 (52°)','1'],['Sivuvaneri, pieni 683×976','V3a. Matala reuna 102, vino sivu 1109 (52°). Sama pinta ylöspäin kuin isossa','1'],['Hangboardin taustalevy 972×498','V4b','1'],['Sidekaista 2440×150 + 524×150','V4c ja V4b, limityspala 400×150','1'],['L-nurkat 298×300','V3a. Haarojen leveys 48 ja 50','2']]]];
+$('home').innerHTML=home.map((g,i)=>`<div><h3>${g[0]}</h3><ul>${g[1].map((r,j)=>!r?'':row(`h${i}-${j}`,r[0],r[1],r[2]+' kpl')).join('')}</ul></div>`).join('');
 $('kp').innerHTML=[['A',88,0],['B',2841,0],['C',2804,47],['D',2921,138],['E',2913,148],['F',45,148],['G',0,113]].map(([p,x,y])=>`<tr><td>${p}</td><td>${x}</td><td>${2921-x}</td><td>${y}</td></tr>`).join('');
 let sv={};try{sv=JSON.parse(localStorage.getItem('kiipeily-lista'))||{};}catch(e){}
 document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.checked=!!sv[c.id];c.onchange=()=>{sv[c.id]=c.checked;try{localStorage.setItem('kiipeily-lista',JSON.stringify(sv));}catch(e){}};});
