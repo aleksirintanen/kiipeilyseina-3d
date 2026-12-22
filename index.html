@@ -128,7 +128,7 @@ tr:last-child td{border-bottom:0}
       </div>
       <h2 style="margin-top:14px">Paneelin leveys</h2>
       <div class="seg" id="wids" role="group" aria-label="Paneelin leveys">
-        <button data-w="2240" aria-pressed="true">2,24 m</button><button data-w="3000" aria-pressed="false">3,0 m</button><button data-w="3164" aria-pressed="false">Seinään (3,16 m)</button>
+        <button data-w="2240" aria-pressed="true">2,24 m</button><button data-w="3000" aria-pressed="false">3,0 m</button><button data-w="3084" aria-pressed="false">Seinään (3,08 m)</button>
       </div>
       <label class="sl" id="hatchlbl"><input type="checkbox" id="hatch"> Huoltoluukku takatilaan (alin levyrivi)</label>
       <label class="sl"><input type="checkbox" id="leftend"> Vasen pääty kiipeilyseinäksi</label>
@@ -276,7 +276,7 @@ const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
 const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat'];
 const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=v=>String(v).replace('.',',');
-const KICK=150;
+const KICK=150,FRAME=3180,ROOMW=3250;// rungon ulkoleveys portaalissa (listojen väli 3220) ja huoneen leveys
 function buildWall(){
   groups.patja.children.filter(o=>o.userData.dyn).forEach(o=>{groups.patja.remove(o);o.geometry.dispose();});
   groups.patja.children.forEach(o=>o.visible=!dual);
@@ -291,7 +291,7 @@ function buildWall(){
   const zAt=o=>s=>{const d=(s+o*CS)/SN;return KICK+d*CS+o*SN;};
   const zOut=zAt(oT),zIn=zAt(18),mx=x=>W-x;
   const Ot=F(L,oT);
-  const PT=portal&&!dual&&W<3000&&topH>0,GX=W-3164-48,XL=PT?GX:-48;
+  const PT=portal&&!dual&&W<3000&&topH>0,GX=W+48-FRAME,XL=PT?GX:-48;
   // kaaret ja otsapalkki
   const sI=-18/CS,sO=-oT/CS;
   // topout: kaaret jatketaan laudan taakse, yläpää pystyyn laudan takapintaan ja yläreuna vaakaan laudan yläreunan tasalle
@@ -348,9 +348,9 @@ function buildWall(){
     addBox('runko','hangboard',box(hx-hbW/2,hx+hbW/2,sTF+18,sTF+58,zB-160,zB-10),0x6b4a2b);
     const brk=[GX+24,-40];
     brk.forEach(x=>{addBox('runko','tankokannake',box(x-25,x+25,sTF+18,sBar+30,zBar-25,zBar+25),COL.metal);});
-    const barL=brk[1]-brk[0]+100;
+    const barL=920;
     const bar=new T.Mesh(new T.CylinderGeometry(16,16,barL,20),new T.MeshLambertMaterial({color:0x888888}));
-    bar.rotation.z=Math.PI/2;bar.position.copy(V3((brk[0]+brk[1])/2,sBar,zBar));bar.userData.part='leuanvetotanko';groups.runko.add(bar);pickables.push(bar);
+    bar.rotation.z=Math.PI/2;bar.position.copy(V3(GX+barL/2,sBar,zBar));bar.userData.part='leuanvetotanko';groups.runko.add(bar);pickables.push(bar);
     PO={open,zB,zBT,zBar,sBar,hbW,barL,len:W+48-GX,post:Math.round(zB-48),zPl:Math.round(zPl),bh:topH-2};}
   // tolpat reunakaarten ulkokyljessä
   const POST=PT?[[sP-148,48],[sP,48],[sP,zBb],[sP-148,zBb]]:[[sP-148,48],[sP,48],[sP,zP],Ot,[sP-148,zOut(sP-148)]];
@@ -402,7 +402,7 @@ function buildWall(){
   const tops=topH?[[sOutAt(zT),zT],[sTF+18,zT]]:[Ot,F(L+48,oT),F(L+48,18)];
   if(PO)tops.push([b0,zT]);
   const HT=Math.round(Math.max(...tops.map(p=>p[1]))),sFront=Math.max(sP,F(L+48,0)[0],topH?sTF+18:0);
-  const D=Math.round(Math.max(sP,topH?sTF+18:0)+166),WT=W+96;
+  const D=Math.round(Math.max(sP,topH?sTF+18:0)+166),WT=PO?FRAME:W+96;
   const dimPts=[],extPts=[];
   const dim=(a,b,txt,tk)=>{dimPts.push(a,b,a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk));lab(a.clone().add(b).multiplyScalar(0.5),txt);};
   const ext=(a,b)=>extPts.push(a,b);
@@ -421,8 +421,8 @@ function buildWall(){
   const rm=deg/2*Math.PI/180;lab(V3(X0,as-830*Math.sin(rm),az-830*Math.cos(rm)),deg+'°');
   const zt=HT+250;
   dim(V3(0,sP,zt),V3(W,sP,zt),W+' paneeli',TXZ);ext(V3(0,sP,HT),V3(0,sP,zt+60));ext(V3(W,sP,HT),V3(W,sP,zt+60));
-  const sf=sP+350;
-  dim(V3(-48,sf,0),V3(W+48,sf,0),String(WT),TXS);ext(V3(-48,sP,0),V3(-48,sf+60,0));ext(V3(W+48,sP,0),V3(W+48,sf+60,0));
+  const sf=sP+(PO?700:350),xF=PO?GX:-48;
+  dim(V3(xF,sf,0),V3(W+48,sf,0),String(WT),TXS);ext(V3(xF,sP,0),V3(xF,sf+60,0));ext(V3(W+48,sP,0),V3(W+48,sf+60,0));
   groups.mitat.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(dimPts),new T.LineBasicMaterial({color:0xc8371e})),
     new T.LineSegments(new T.BufferGeometry().setFromPoints(extPts),new T.LineBasicMaterial({color:0xc8371e,transparent:true,opacity:0.45})));
   if(PO){dim(V3(-PO.open,sP+400,0),V3(0,sP+400,0),`${PO.open} aukko`,TXS);
@@ -473,7 +473,7 @@ function buildWall(){
   ];
   document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${partCell(p)}</td><td>${esc(p.q)}</td><td>${esc(p.m)}</td><td>${esc(p.mat)}</td></tr>`).join('');
   document.getElementById('h1').textContent=`Kiipeilyseinä ${deg}°, 3D-malli`;
-  document.getElementById('figs').innerHTML=[[WT,`leveys (paneeli ${W})`],[deg+'°','kaltevuus pystystä'],[D,'syvyys'],[HT,'korkeus'],[L,'paneelin pituus']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  document.getElementById('figs').innerHTML=[[WT,PO?`rungon leveys (paneeli ${W})`:`leveys (paneeli ${W})`],[deg+'°','kaltevuus pystystä'],[D,'syvyys'],[HT,'korkeus'],[L,'paneelin pituus']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, kaaret 48×${h} (${NR} kpl, k/k ${Math.round(pitch)}), ${PT?'tolpat vain päissä (vasemmalla portaalitolppa huoneen seinän vieressä)':'yksinkertaiset tolpat'}. Paneeliin ${pS} vanerilevyä${W>2440?' (saumat lomittain kaarten kohdalla)':extra>0?` (kolmannesta ${extra} mm yläkaista)`:''}.${hatch?` Huoltoluukku ${Math.round(2*pitch)}×1220 keskellä alinta riviä.`:''} ${PO?`Vasemmassa aukossa portaali: ${PO.open} mm aukko, hangboard ja irrotettava leuanvetotanko (${Math.round(PO.zBar)} mm). `:''}${leftEnd?'Päätyseinät':'Päätyseinä'}: ${sideSheets?`${sideSheets} lisälevy${sideSheets>1?'ä':''}`:(W>2440?'mahtuu paneelilevyjen jämistä':'mahtuu kolmannen levyn jämästä')}.`;
   if(topH)document.getElementById('cfgnote').textContent+=` Yläreunassa ${topH} mm pystysuora topout-lauta.`;
   uiState();renderJoints();
@@ -684,7 +684,7 @@ function buildDual(){
   document.getElementById('cfgnote').textContent=`Pääprofiili ${deg}°, ${WM} mm leveä, paneeli ${LM} mm, ${NRm} kaarta 48×${hM}. Loiva profiili ${sdeg}°, ${WS} mm leveä, paneeli ${LS} mm (täydet levyt), ${NRs} kaarta 48×${hS}. Yläreunat samassa linjassa, joten loivan profiilin kikkeri on ${s2} mm edempänä. Välisivu profiilien rajalla on kiipeiltävä särmä. Vaneria arviolta ${sheets} levyä. Yläreunassa ${topH} mm topout-lauta ja sen takana yhtenäinen yläpalkki 96×${BH} tolpalta tolpalle.${hatch?` Huoltoluukku ${Math.round(S.hw)}×1220 loivassa profiilissa.`:''}`;
 }
 
-const ROOM={w0:W+63-3300,w1:W+63,depth:4200,knee:800,right:3100,door0:3260,door1:4070,left:2300};
+const ROOM={w0:W+83-ROOMW,w1:W+83,depth:4200,knee:800,right:3100,door0:3260,door1:4070,left:2300};
 const room=groups.seina,roomLabels=[];
 let gap=1000,Hc=3500,ang=33.5,ceilMat=null;
 function rmesh(axis,prof,a0,a1,color,op){
@@ -697,7 +697,7 @@ function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl
 function buildRoom(){
   while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
   roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
-  const w1=W+63,w0=w1-3300,sk=-166-gap,sR=sk+ROOM.depth,tk=Math.tan(ang*Math.PI/180),sf=sk+(Hc-ROOM.knee)/tk;
+  const w1=W+83,w0=w1-ROOMW,sk=-166-gap,sR=sk+ROOM.depth,tk=Math.tan(ang*Math.PI/180),sf=sk+(Hc-ROOM.knee)/tk;
   const zc=s=>Math.min(Hc,ROOM.knee+(s-sk)*tk);
   const tops=(s0,s1)=>[[s1,zc(s1)],...(sf>s0&&sf<s1?[[sf,Hc]]:[]),[s0,zc(s0)]];
   const GREY=0x9a9a9a;
@@ -790,9 +790,9 @@ function makeJoints(g){
   const line=(a,b,mx)=>{const n=Math.max(1,Math.ceil((b-a)/mx-1e-6));return Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);};
   const X=[1,0,0],Xm=[-1,0,0],S=[0,1,0],Sm=[0,-1,0],Z=[0,0,1],Zm=[0,0,-1],W1=W+48,ox0=GX+48,r30=[Math.sin(Math.PI/6),Math.cos(Math.PI/6)];
 
-  joint('lam','Yläpalkin kaksi lankkua yhteen',{at:[cx(2)+pitch/2,b0+48,zBb+73],r:[260,75,100],cam:[0.5,1,0.6],glue:1,where:'Koko 3260 mm pituudelta',
+  joint('lam','Yläpalkin kaksi lankkua yhteen',{at:[cx(2)+pitch/2,b0+48,zBb+73],r:[260,75,100],cam:[0.5,1,0.6],glue:1,where:'Koko 3180 mm pituudelta',
     do:['Levitä liima koko pinnalle ja purista lankut yhteen puristimilla.','Ruuvaa etupuolelta vuorotellen kahteen riviin, 50 ja 102 mm alareunasta, noin 250 mm välein. Vasempaan päähän kaksi päällekkäin. Pidä ruuvit pois kaarten kohdalta, koska kulmalevyt tulevat siihen taakse.','Upota kannat pinnan tasalle: topout-lauta ja taustalevy liimataan tämän päälle. Katkaise päät vasta liiman kuivuttua.']});
-  [GX+110,GX+330,GX+560,GX+790,...[0,1,2,3].flatMap(k=>[cx(k)+pitch*.3,cx(k)+pitch*.7]),W-12].forEach((x,i)=>(i?[i%2?100:48]:[48,100]).forEach(z=>f('w680',[x,sTF,zBb+z],Sm)));
+  [GX+110,GX+300,GX+470,GX+710,...[0,1,2,3].flatMap(k=>[cx(k)+pitch*.3,cx(k)+pitch*.7]),W-12].forEach((x,i)=>(i?[i%2?100:48]:[48,100]).forEach(z=>f('w680',[x,sTF,zBb+z],Sm)));
 
   joint('nurkka','Lattiakehyksen takanurkat',{at:[XL+140,-90,40],r:[185,110,60],cam:[0.6,0.7,1.1],glue:1,where:'Vasen ja oikea takanurkka',
     do:['Aseta takalattiapalkki sivulattiapalkkien väliin ja tarkista ristimitta.','Liimaa L-nurkka päälle ja ruuvaa: 6 ruuvia pitkään haaraan ja 3 lyhyeen, molemmille puolille saumaa.','Tee tämä ennen kikkerin runkoa, koska ruuville ei mahdu enää vaakapalkin alta.']});
@@ -813,7 +813,7 @@ function makeJoints(g){
   [-111,-37].forEach(s=>kulma([ox0,sTF+s,48],Z,X,S,'portaalitolppa','sivulattia',K5));
 
   joint('paat','Yläpalkin päät tolppien päälle',{at:[W+15,b0+30,zBb+10],r:[130,130,150],cam:[-0.9,-1,0.5],where:'Molemmat päät takapuolelta',
-    do:['Nosta palkki tolppien päälle. Oikealla palkki tukeutuu tolppaan noin 79 mm ja vasemmalla 96 mm matkalta. Tolpan ja palkin ulkokyljet tasan.','Ruuvaa palkin takapinnasta vinosti alas tolpan päähän: alku 60 mm palkin alapinnan yläpuolelta, 30° pystystä. Oikealle kaksi ruuvia, vasemmalle yksi. Esiporaa Ø4.','Ulkokylkiin ei tule rautoja, koska seinään jää vain 15–25 mm. Vinotuki ja taustalevy lukitsevat vasemman pään, reunakaari oikean.']});
+    do:['Nosta palkki tolppien päälle. Oikealla palkki tukeutuu tolppaan noin 79 mm ja vasemmalla 96 mm matkalta. Tolpan ja palkin ulkokyljet tasan.','Ruuvaa palkin takapinnasta vinosti alas tolpan päähän: alku 60 mm palkin alapinnan yläpuolelta, 30° pystystä. Oikealle kaksi ruuvia, vasemmalle yksi. Esiporaa Ø4.','Ulkokylkiin ei tule rautoja, koska jalkalistaan jää vain 20 mm. Vinotuki ja taustalevy lukitsevat vasemman pään, reunakaari oikean.']});
   [[W+12,W+36],[GX+24]].forEach((v,i)=>{ins=i;v.forEach(x=>f('w6120',[x,b0,zBb+60],[0,r30[0],-r30[1]]));});
 
   joint('ylakaari','Kaari yläpalkkiin',{at:[cx(1),b0-20,zBb+60],r:[165,140,150],cam:[0.6,-1,0.55],where:'Kaikki viisi kaarta. Oikeassa reunakaaressa levy vain sisäpuolella',
@@ -839,7 +839,7 @@ function makeJoints(g){
     do:['Purista rima yläpalkin alapintaan ja etureunaan.','Kiinnitä vasen pää kahdella päällekkäisellä kulmalevyllä riman takapintaan ja portaalitolpan kylkeen.','Ruuvaa neljä vinoruuvia riman takapinnasta ylös palkkiin, noin 18° pystystä. Esiporaa Ø4.'],
     note:'Riman oikea pää ei osu reunakaareen, joten se on palkin varassa: taustalevy pitää siksi liimata ja ruuvata sekä palkkiin että rimaan.'});
   [-106,-33].forEach(z=>kulma([ox0,sTF-48,zBb+z],X,Sm,Z,'hbrima','portaalitolppa'));
-  {const a=18*Math.PI/180;[170,265,610,820].forEach(x=>f('w6120',[ox0+x,sTF-48,zBb-55],[0,Math.sin(a),Math.cos(a)]));}
+  {const a=18*Math.PI/180;[110,215,580,740].forEach(x=>f('w6120',[ox0+x,sTF-48,zBb-55],[0,Math.sin(a),Math.cos(a)]));}
 
   joint('vino','Portaalin vinotuki',{at:[ox0+270,b0+24,zBb-240],r:[330,80,340],cam:[0.25,-1,0.1],where:'Portaalitolpan ja yläpalkin nurkka',
     do:['Sovita tuki taustariman taakse, päät tiiviisti tolppaan ja palkkiin.','Alapää: 6×120 ylempään ja 6×80 alempaan reikään vaakasuoraan tolppaan. Pidempi ruuvi alemmassa tulisi tolpasta läpi.','Yläpää: kaksi 6×120 suoraan ylös palkkiin. Esiporaa Ø4.']});
@@ -1214,12 +1214,12 @@ document.getElementById('obj').addEventListener('click',async()=>{
 document.querySelectorAll('#angs button').forEach(b=>b.addEventListener('click',()=>{deg=+b.dataset.a;gap=CFG[deg].gap;gapIn.value=gap;buildWall();buildRoom();}));
 document.querySelectorAll('#levs button').forEach(b=>b.addEventListener('click',()=>{lev=+b.dataset.l;buildWall();buildRoom();}));
 document.querySelectorAll('#tops button').forEach(b=>b.addEventListener('click',()=>{topH=+b.dataset.t;buildWall();buildRoom();}));
-document.querySelectorAll('#wids button').forEach(b=>b.addEventListener('click',()=>{W=+b.dataset.w;if(W===3164){leftEnd=true;document.getElementById('leftend').checked=true;}buildWall();buildRoom();}));
+document.querySelectorAll('#wids button').forEach(b=>b.addEventListener('click',()=>{W=+b.dataset.w;if(W===3084){leftEnd=true;document.getElementById('leftend').checked=true;}buildWall();buildRoom();}));
 document.getElementById('leftend').addEventListener('change',e=>{leftEnd=e.target.checked;buildWall();buildRoom();});
 document.getElementById('hatch').addEventListener('change',e=>{hatch=e.target.checked;buildWall();buildRoom();});
 document.getElementById('portal').addEventListener('change',e=>{portal=e.target.checked;if(portal&&!topH)topH=150;buildWall();buildRoom();});
 document.getElementById('dual').addEventListener('change',e=>{dual=e.target.checked;
-  if(dual){if(W<3000)W=3164;if(deg===35){deg=40;gap=CFG[40].gap;gapIn.value=gap;}leftEnd=true;document.getElementById('leftend').checked=true;if(!topH)topH=150;}buildWall();buildRoom();});
+  if(dual){if(W<3000)W=3084;if(deg===35){deg=40;gap=CFG[40].gap;gapIn.value=gap;}leftEnd=true;document.getElementById('leftend').checked=true;if(!topH)topH=150;}buildWall();buildRoom();});
 document.querySelectorAll('#sdegs button').forEach(b=>b.addEventListener('click',()=>{sdeg=+b.dataset.d;buildWall();buildRoom();}));
 document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;buildWall();buildRoom();});
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
@@ -1233,7 +1233,7 @@ function saveURL(){const qs=stateQS();presetState(qs);try{history.replaceState(n
   const base=location.hostname==='aleksirintanen.github.io'?location.origin+location.pathname:PAGE;document.getElementById('share').value=base+'?'+qs;}
 function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){return;}if(![...q.keys()].length)return;
   const num=(k,def,ok)=>{const v=+q.get(k);return q.has(k)&&ok(v)?v:def;},cl=(v,a,b)=>v>=a&&v<=b;
-  deg=num('a',deg,v=>v in CFG);lev=num('l',lev,v=>v===2||v===3);W=num('w',W,v=>[2240,3000,3164].includes(v));
+  deg=num('a',deg,v=>v in CFG);lev=num('l',lev,v=>v===2||v===3);W=num('w',W,v=>[2240,3000,3084,3164].includes(v));if(W===3164)W=3084;
   topH=num('t',topH,v=>[0,150,200].includes(v));hatch=num('h',0,v=>v===0||v===1)===1;leftEnd=num('le',0,v=>v===0||v===1)===1;
   dual=num('d',0,v=>v===0||v===1)===1&&W>=3000;portal=num('p',0,v=>v===0||v===1)===1;if(dual&&!topH)topH=150;sdeg=num('sd',sdeg,v=>v===25||v===30);WSd=num('ws',WSd,v=>cl(v,800,1400));
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
