@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiipeilyseinä 35°, 3D-malli</title>
-<meta name="claude:search" content="Interaktiivinen 3D-malli itsestään seisovasta kiipeilyseinästä, jossa on 35 asteen kaltevuus ja suorakulmakolmion muotoinen puurunko. Mallia voi pyörittää, osia voi piilottaa ja näyttää, ja osaa napauttamalla se avautuu omana mallinaan, jossa on sahauskuva, mitat ja kulmat. Mukana osaluettelo ja OBJ-vienti. Muistuttaa rakennuspiirustusta tai CAD-katselinta.">
+<meta name="claude:search" content="Interaktiivinen 3D-malli itsestään seisovasta kiipeilyseinästä, jossa on 35 asteen kaltevuus ja suorakulmakolmion muotoinen puurunko. Mallia voi pyörittää, osia voi piilottaa ja näyttää, ja osaa napauttamalla se avautuu omana mallinaan, jossa on sahauskuva, mitat ja kulmat. Mukana osaluettelo, OBJ-vienti ja valmis paketti, jolla on oma ostos- ja sahausohje. Muistuttaa rakennuspiirustusta tai CAD-katselinta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -27,6 +27,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;grid-templa
 button{font:600 14px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mute)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#preset[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .seg{display:flex;gap:6px}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .sl{justify-content:space-between;min-height:28px;margin-top:4px}
 .sl output{font-weight:600}
@@ -103,6 +104,13 @@ tr:last-child td{border-bottom:0}
   </div>
   <div id="info"><b>Napauta osaa</b><span class="m">niin se avautuu omana mallinaan: tarkat mitat, kulmat ja sahausohje. Vedä kääntääksesi, nipistä tai rullaa zoomataksesi.</span></div>
   <aside>
+    <div class="box">
+      <h2>Valmis paketti</h2>
+      <p class="note" style="margin-top:0">38° seinä, leveys 2,24 m, topout 15 cm, huoltoluukku sekä paikka hangboardille ja leuanvetotangolle. Mukana ostoslista ja sahausohje.</p>
+      <button id="preset" aria-pressed="false">Näytä mallissa</button>
+      <p style="margin:12px 0 0"><a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-38.html">Avaa ostos- ja sahausohje</a></p>
+      <p class="note" id="presetnote" role="status"></p>
+    </div>
     <div class="box">
       <h2>Seinän kulma</h2>
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
@@ -967,16 +975,22 @@ document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;b
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
 function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString();}
-function saveURL(){const qs=stateQS();try{history.replaceState(null,'','?'+qs);}catch(e){}
+// valmis paketti, jolle on ohje-38.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
+const PRESET='a=38&l=3&w=2240&t=150&h=1&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500';
+function presetState(qs){const a=new URLSearchParams(qs),b=new URLSearchParams(PRESET),on=['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));
+  document.getElementById('preset').setAttribute('aria-pressed',String(on));document.getElementById('presetnote').textContent=on?'Malli näyttää nyt tämän paketin.':'Mallissa on nyt eri valinnat, joten ohjeen mitat eivät päde siihen.';}
+function saveURL(){const qs=stateQS();presetState(qs);try{history.replaceState(null,'','?'+qs);}catch(e){}
   const base=location.hostname==='aleksirintanen.github.io'?location.origin+location.pathname:PAGE;document.getElementById('share').value=base+'?'+qs;}
-(function loadURL(){let q;try{q=new URLSearchParams(location.search);}catch(e){return;}if(![...q.keys()].length)return;
+function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){return;}if(![...q.keys()].length)return;
   const num=(k,def,ok)=>{const v=+q.get(k);return q.has(k)&&ok(v)?v:def;},cl=(v,a,b)=>v>=a&&v<=b;
   deg=num('a',deg,v=>v in CFG);lev=num('l',lev,v=>v===2||v===3);W=num('w',W,v=>[2240,3000,3164].includes(v));
   topH=num('t',topH,v=>[0,150,200].includes(v));hatch=num('h',0,v=>v===0||v===1)===1;leftEnd=num('le',0,v=>v===0||v===1)===1;
   dual=num('d',0,v=>v===0||v===1)===1&&W>=3000;portal=num('p',0,v=>v===0||v===1)===1;if(dual&&!topH)topH=150;sdeg=num('sd',sdeg,v=>v===25||v===30);WSd=num('ws',WSd,v=>cl(v,800,1400));
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
   gapIn.value=gap;angIn.value=ang;hcIn.value=Hc;document.getElementById('ws').value=WSd;
-  document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;})();
+  document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;}
+loadURL(location.search);
+document.getElementById('preset').addEventListener('click',()=>{loadURL('?'+PRESET);buildWall();buildRoom();});
 document.getElementById('copylink').addEventListener('click',async()=>{const v=document.getElementById('share').value,m=document.getElementById('linkmsg');
   try{await navigator.clipboard.writeText(v);m.textContent='Kopioitu.';}catch(e){document.getElementById('share').select();m.textContent='Kopioi valittu linkki käsin.';}});
 buildWall();buildRoom();
