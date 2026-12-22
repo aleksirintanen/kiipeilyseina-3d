@@ -1241,7 +1241,9 @@ loadURL(location.search);
 document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{loadURL('?'+PRESETS[b.dataset.p]);buildWall();buildRoom();}));
 document.getElementById('copylink').addEventListener('click',async()=>{const v=document.getElementById('share').value,m=document.getElementById('linkmsg');
   try{await navigator.clipboard.writeText(v);m.textContent='Kopioitu.';}catch(e){document.getElementById('share').select();m.textContent='Kopioi valittu linkki käsin.';}});
-{const j=new URLSearchParams(location.search).get('j');jOn=!!j;buildWall();buildRoom();const i=JO?JO.J.findIndex(q=>q.id===j):-1;if(i>=0)openJoint(i);}
+{const qs0=new URLSearchParams(location.search),j=qs0.get('j'),[id,len]=(qs0.get('o')||'').split('-');jOn=!!j;buildWall();buildRoom();const i=JO?JO.J.findIndex(q=>q.id===j):-1;if(i>=0)openJoint(i);
+ // &o=osa tai &o=osa-pituus avaa osan suoraan
+ if(id&&i<0&&openOsa(id)&&len){const k=oList.findIndex(v=>Math.round(v.len)===+len);if(k>0)osaShow(k);}}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 function loop(now){
