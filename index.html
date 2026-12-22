@@ -762,7 +762,7 @@ const FT={
  w6100:{n:'Puuruuvi 6×100',L:100,r:3,h:6,c:0x8a6d00},
  w6120:{n:'Puuruuvi 6×120',L:120,r:3,h:6,c:0xc8102e},
  k8100:{n:'Kansiruuvi 8×100 ja aluslevy',L:100,r:4,h:12,c:0x7b3fb5},
- m8:{n:'Pultti M8×90, 2 isoa aluslevyä Ø30 ja lukkomutteri',L:90,r:4,h:15,c:0xb5307f,nut:71},
+ m8:{n:'Pultti M8×90, aluslevy M8, aluslevy 25×25 ja lukkomutteri',L:90,r:4,h:15,c:0xb5307f,nut:71},
  m12:{n:'Pultti M12×130, 2 aluslevyä ja lukkomutteri',L:130,r:6,h:14,c:0x5b2a86,nut:96},
  tn:{n:'T-mutteri M10',L:15,r:6,h:0,c:0x3f7fbf,fl:18}};
 const HT={kulma:{n:'Kulmalevy 90×90×65×2 vahvistettu',c:0x7d8a94},kann:{n:'Tankokannakkeen pohjalevy',c:0x555555}};
@@ -890,7 +890,7 @@ function makeJoints(g){
   [-250,0,250].forEach(x=>[-50,-105].forEach(z=>f('w6100',[ox0/2+x,sTF+58,zBb+z],Sm)));
 
   joint('tanko','Leuanvetotangon kannakkeet',{at:[-40,sTF+40,zBb-75],r:[110,160,130],cam:[0.8,0.9,0.4],where:'Vasen portaalitolppaan, oikea taustarimaan',
-    do:['Vasen kannake: neljä kansiruuvia taustalevyn läpi tolppaan. Esiporaa Ø5,5.','Oikea kannake: neljä läpipulttia, koska taustarima on vain 48 mm paksu ja 100 mm kansiruuvi tulisi siitä läpi. Isot aluslevyt riman taakse.','Reikäväli on mallissa 28×73 mm: tarkista se omasta kannakkeestasi.']});
+    do:['Vasen kannake: neljä kansiruuvia taustalevyn läpi tolppaan. Esiporaa Ø5,5.','Oikea kannake: neljä läpipulttia, koska taustarima on vain 48 mm paksu ja 100 mm kansiruuvi tulisi siitä läpi. 25×25 aluslevyt riman taakse.','Reikäväli on mallissa 28×73 mm: tarkista se omasta kannakkeestasi.']});
   [[-40,'m8'],[GX+24,'k8100']].forEach(([x,t],i)=>{ins=i;hw.push({t:'kann',b:[[[x-24,sTF+18,zBb-149],[x+24,sTF+23,zBb-7]]],pull:S,j:cur.id,i});[-14,14].forEach(a=>[-33,-106].forEach(z=>f(t,[x+a,sTF+23,zBb+z],Sm)));});
 
   const ORD=['tmut','lam','jatko','kaista','jalkaO','jalkaV','nurkka','kikk','paat','rima','vino','reuna','ylakaari','alakaari','nurj','stuki','panel','kikkv','sivuv','topout','hbt','hang','tanko'];J.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));

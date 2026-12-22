@@ -38,13 +38,16 @@ button{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 16
 table{border-collapse:collapse;width:100%;max-width:520px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line)}
 a{color:inherit}footer{padding:24px 0 50px}
 .d3{display:block}.d3 a{display:inline-block;padding:8px 10px 8px 0;font-weight:600;color:var(--ink)}
+.gs{font-weight:600;color:var(--mute);white-space:nowrap}
 </style></head><body>
 <header><div class="w"><h1>Kiipeilyseinän 40° ostos- ja sahauslista</h1>
 <p>40° seinä, leveys 2240, topout 150 ja portaali hangboardille. Takatilaan pääsee vasemman reunan aukosta. Kaupassa sahataan vain kuljetusmittaan, tarkat mitat ja kulmat kotona. Mitat pätevät vain tähän yhdistelmään. <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/?a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500">Avaa 3D-malli</a> tai <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/?a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500&j=1">liitokset</a>. Kasaus kuvina: <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/kasaus-40.html">kasausohje</a></p>
 <div class="sum" id="sum"></div></div></header>
 <nav aria-label="Osiot"><div class="w"><a href="#ostokset">Ostokset</a><a href="#levyt">Levysahaus</a><a href="#lankut">Lankut</a><a href="#kotona">Kotona</a></div></nav>
 <main class="w">
-<section id="ostokset"><h2>Ostokset</h2><p class="m">Hinnat bauhaus.fi 22.12.2026. Myymälän hinta ja saldo voivat poiketa. Ruksit tallentuvat tähän selaimeen.</p><div class="cols" id="shop"></div></section>
+<section id="ostokset"><h2>Ostokset</h2><p>Kaksi kauppaa riittää: puutavara ja levysahaus Bauhausista, kiinnikkeet Biltemasta.</p><p class="m">Hinnat tarkistettu verkkokaupoista 22.12.2026. Myymälän hinta ja saldo voivat poiketa. Ruksit tallentuvat tähän selaimeen.</p><div class="cols" id="shop"></div>
+<h3>Puuilo: samat ruuvit vähän halvemmalla</h3><p>Jos käyt Puuilossa muutenkin, osta nämä neljä sieltä ja jätä ne pois Bilteman listalta. Säästö on noin 19 €, joten erillistä reissua se ei vaadi. Würthin ruuvit ovat sisäkäyttöön ja 6 mm ruuveissa on T30-kanta. 500 kpl laatikko on vain osassa myymälöistä, muualla ruuvit saa kilotavarana.</p>
+<table><thead><tr><th>Ruuvi</th><th>Puuilossa</th><th>Puuilo</th><th>Biltema</th></tr></thead><tbody id="pu"></tbody></table></section>
 <section id="levyt"><h2>Levysahaus: näytä tämä palvelupisteellä</h2>
 <p>Neljä 18 mm levyä, 1220×2440. Kuusi suoraa leikkausta, 5 € / leikkaus. Kotiin jää 5–10 mm työvaraa.</p>
 <p><button id="copy">Kopioi sahaustilaus tekstinä</button> <span id="msg" role="status" class="m"></span></p>
@@ -67,45 +70,48 @@ a{color:inherit}footer{padding:24px 0 50px}
 <footer class="m">Levyjaossa on 4 mm varaa sahanterälle. Tarkat piirrokset ja reikien paikat: klikkaa osaa 3D-mallissa.</footer>
 </main>
 <script>{
-const B='https://www.bauhaus.fi/',eur=v=>v.toFixed(2).replace('.',',')+' €',$=i=>document.getElementById(i);
+const B='https://www.bauhaus.fi/',eur=v=>v.toFixed(2).replace('.',',')+'\u00a0€',$=i=>document.getElementById(i);
 const shop=[
-['Puu ja levyt',[
+['Bauhaus: puu ja levyt',[
  ['Koivuvaneri BB/WG 18×1220×2440','tuotenro 1555808, à 119,00 €. Valitse 18 mm',4,'levyä',119,'koivuvaneri-1220-x-2440-mm-bb-wg-eri-paksuuksia'],
  ['Runkotolppa C24 48×148×5400','tuotenro 1556221, à 22,63 €',8,'kpl',22.63,'runkotolppa-c24-48-x-148-x-5400-mm-mitallistettu'],
  ['Runkotolppa C24 48×98×5400','tuotenro 1556217, à 15,07 €',2,'kpl',15.07,'runkotolppa-c24-48-x-98-x-5400-mm-mitallistettu'],
  ['Halpa rima tai lauta, noin 3 m','väliaikaiset vinotuet tolpille kokoamisen ajaksi',2,'kpl'],
- ['Levysahaus','5 € / leikkaus, hinta voi vaihdella tavarataloittain',6,'leikk.',5,'palvelut/levynleikkaus']]],
-['Liitokset',[
- ['Kulmalevy Essve 90×90×65×2,0 vahvistettu CE','à 2,50 €. Kaaret 9, portaalitolpan jalka 2, taustarima 2, varalla 2',15,'kpl',2.5,'kulmalevy-essve-90-x-90-x-65-x-2-0-mm-vahv-ce'],
- null,
- null,
- ['Ankkuriruuvi Essve 5×40, 250 kpl','à 20,25 €. Rautoihin. Mallissa 150 kpl. Paketti riittää, vaikka täyttäisit kaarten levyjen kaikki reiät (202 kpl)',1,'pkt',20.25,'ankkuriruuvi-essve-5-x-40-mm-250-kpl'],
- ['Puuruuvi Essve 5×60, 100 kpl','à 12,15 €. Vanerit ja L-nurkat runkoon. Tarve 234 kpl',3,'pkt',12.15,'puuruuvi-essve-essdrive-cut-5-0-x-60-mm-uk-fzb-100'],
- ['Puurakenneruuvi 6×80, 100 kpl','14,90 €. Yläpalkin lankut, nurjahdustuet ja sivutuet. Tarve 59 kpl',1,'pkt',14.9,'puurakenneruuvi-fix-master-ultra-c4-6-0x80-uppokanta-tx-100-kpl'],
- ['Puuruuvi Essve 6×120','30,35 €. Kaarten alapäät, kikkerin runko ja tolpat. Tarve 58 kpl, tarkista pakkauskoko',1,'pkt',30.35,'puuruuvi-essdrive-essve-6-0-x-120-uppokanta'],
- ['Puuliima Kiilto B3, 3/4 l','17,90 €. Yläpalkki, topout ja sidekaista',1,'kpl',17.9,'puuliima-kiilto-b3-3-4-l']]],
-['Etsi hyllystä tai kysy',[
- ['Pultti M12×130, 2 aluslevyä ja lukkomutteri','kuumasinkitty, reunakaari tolppaan',1,'sarja'],
- null,
- null,
- ['Kansiruuvi 8×100 ja aluslevy','leuanvetotangon vasen kannake',4,'kpl'],
- ['Teräsputki Ø32, pituus 1008','leuanvetotanko, katkaisu kotona tai kaupassa',1,'kpl'],
- ['Pultti M8×90, 2 isoa aluslevyä Ø30 ja lukkomutteri','leuanvetotangon oikea kannake, läpi taustarimasta',4,'sarjaa'],
- ['Levyruuvi 4×30, uppokanta','sidekaistan jatkos',12,'kpl'],
- ['Puuruuvi 6×100','hangboard. Pituus = hangboardin paksuus + 18 + vähintään 40 mm',6,'kpl']]],
+ ['Levysahaus','5 € / leikkaus, hinta voi vaihdella tavarataloittain',6,'leikk.',5,'palvelut/levynleikkaus']],'Hinnat bauhaus.fi. Puutavara kannattaa hakea täältä kerralla, koska levysahaus tehdään samalla.'],
+['Biltema',[
+ ['Kulmarauta vahvistettu 90×90×65×2,5','tuotenro 19-609, à 0,95 €. Kaaret 9, portaalitolpan jalka 2, taustarima 2, varalla 2',15,'kpl',.95,'https://www.biltema.fi/rakentaminen/asennustarvikkeet/kulmaraudat-ja-naulauskulmat/kulmarauta-vahvistettu-90-x-90-x-65-mm-2000065128','bi-kulma'],
+ ['Ankkuriruuvi 5×40 C4, 250 kpl','tuotenro 81-000, 14,95 €. Kulmarautoihin, tarve 150 kpl',1,'pkt',14.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/rakennusruuvit/ankkuriruuvi-5-x-40-mm-c4-2000057498','bi-ankkuri'],
+ ['Puuruuvi 5×60 C4, 100 kpl','tuotenro 81-008, à 8,95 €. Vanerit ja L-nurkat runkoon, tarve 234 kpl',3,'pkt',8.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/puuruuvit/puuruuvit-5-x-60-mm-c4-100-kpl-2000061393','bi-5x60'],
+ ['Puuruuvi 6×80 C4, 100 kpl','tuotenro 81-021, 10,95 €. Yläpalkin lankut, nurjahdustuet ja sivutuet, tarve 59 kpl',1,'pkt',10.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/puuruuvit/puuruuvit-6-x-80-mm-c4-100-kpl-2000061401','bi-6x80'],
+ ['Puuruuvi 6×120 C4, 100 kpl','tuotenro 81-027, 17,95 €. Kaarten alapäät, kikkerin runko ja tolpat, tarve 58 kpl',1,'pkt',17.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/puuruuvit/puuruuvit-6-x-120-mm-c4-100-kpl-2000061404','bi-6x120'],
+ ['Puuruuvi 4×30, 200 kpl','tuotenro 89-779, 5,95 €. Sidekaistan jatkos, tarve 12 kpl. Sopivat kotoa löytyvät käyvät',1,'pkt',5.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/puuruuvit/puuruuvit-4-x-30-200-kpl-2000058081','bi-4x30'],
+ ['Puuliima ulkokäyttöön D3, 750 ml','tuotenro 36-2308, 6,95 €. Yläpalkki, topout ja sidekaista',1,'kpl',6.95,'https://www.biltema.fi/rakentaminen/liimat/puuliimat/puuliima-ulkokayttoon-750-ml-2000059684','bi-liima'],
+ ['T-mutteri (lyöntimutteri) M10, 20 kpl','tuotenro 89-293, à 5,55 €. Tarve 213 kpl, paketeissa 240. Holkin mittoja ei kerrota: mittaa holkki ja kokeile yhtä vanerin palaan ennen kuin poraat kaikki reiät',12,'pkt',5.55,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/mutterit/lyontimutteri-m10-sahkosinkittya-20-kpl-2000061127','bi-tmutteri'],
+ ['Kansiruuvi 8×100, 10 kpl','tuotenro 89-311, 7,55 €. Leuanvetotangon vasen kannake, tarve 4 kpl',1,'pkt',7.55,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/kansiruuvit/kansiruuvi-8-x-100-mm-10-kpl-2000047373','bi-kansi'],
+ ['Kuusiopultti M8×100 A4, 5 kpl','tuotenro 89-924, 7,95 €. Tangon oikea kannake, tarve 4 kpl. Mallissa M8×90, tämä tulee 10 mm pidemmälle riman taakse',1,'pkt',7.95,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/pultit/kuusikantaruuvi-m8-x-100-mm-a4-5-kpl-2000060983','bi-m8'],
+ ['Lukkomutteri M8, 10 kpl','tuotenro 89-378, 3,75 €. Edellisiin pultteihin, tarve 4 kpl',1,'pkt',3.75,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/mutterit/lukkomutteri-m8-sahkosinkittya-10-kpl-2000061099','bi-m8mutteri'],
+ ['Aluslevy 25×25, reikä 9 mm, 10 kpl','tuotenro 89-903, 7,55 €. M8-pultteihin riman taakse, tarve 4 kpl. Pyöreä Ø30 ei mahdu, kun pulttien väli on 28 mm',1,'pkt',7.55,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/aluslevyt/nelikulmainen-aluslevy-m9-25-x-25-mm-kuumasinkittya-10-kpl-2000054851','bi-nelio'],
+ ['Aluslevy M8×16, 25 kpl','tuotenro 89-748, 3,35 €. Kansiruuvien ja M8-pulttien kantojen alle, tarve 8 kpl',1,'pkt',3.35,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/aluslevyt/pyorea-aluslevy-m8-x-16-mm-sahkosinkittya-25-kpl-2000054835','bi-m8levy']],'Hinnat biltema.fi. Tuotenumerolla löydät hyllystä.'],
+['Kysy tiskiltä tai pulttiliikkeestä',[
+ ['Pultti M12×130, 2 aluslevyä ja lukkomutteri','reunakaari tolppaan. Ei löytynyt Bauhausin eikä Bilteman verkkokaupasta, Bilteman pisin kuusiopultti on M12×100 ja se on liian lyhyt',1,'sarja',0,'','ky-m12'],
+ ['Teräsputki Ø32, pituus 1008','leuanvetotanko. Varmista, että putki sopii kannakkeeseen',1,'kpl',0,'','ky-putki']]],
 ['Kiipeilykaupasta',[
- ['T-mutteri M10','tarve 213. Bauhausissa on Habon lyöntimutteri M10 (5,60 €, kappalemäärä ei näy tuotesivulla). Vertaa hintaan kiipeilykaupassa',230,'kpl'],
- ['Hangboard','enintään 600 mm leveä',1,'kpl'],
- ['Leuanvetotangon koukkukannake, 300 mm ulos','avoin koukku Ø32 putkelle',2,'kpl']]],
+ ['Hangboard','enintään 600 mm leveä',1,'kpl',0,'','ki-hb'],
+ ['Hangboardin ruuvit, noin 6×100','tulevat usein laudan mukana. Pituus = laudan paksuus + 18 + vähintään 40 mm',6,'kpl',0,'','ki-hbruuvi'],
+ ['Leuanvetotangon koukkukannake, 300 mm ulos','avoin koukku Ø32 putkelle',2,'kpl',0,'','ki-kannake'],
+ ['Otteet ja M10-pultit','pultin pituus otteen mukaan','','',0,'','ki-otteet'],
+ ['Putoamismatto','seinän eteen','','',0,'','ki-matto']]],
 ['Tarkista kotoa',[
  ['Terät ja kärjet','poranterät 4, 5,5, 10, 12, 13 ja 28 mm, TX20-, TX25- ja TX30-kärjet','',''],
  ['Sahat ja apuvälineet','käsisirkkeli ja ohjainkisko, jiirisaha, käsisaha, puristimet, 150-hiomapaperi','',''],
  ['Kauppaan mukaan','mittanauha, kynä, teippiä tunnuksiin, työkäsineet, kuormaliinat','','']]]];
 let tot=0;shop.forEach(g=>g[1].forEach(r=>{if(r&&r[4])tot+=r[2]*r[4];}));
 const kg=4*37.5+8*5.4*3.27+2*5.4*2.16;
-$('sum').innerHTML=[[Math.round(tot)+' €','hinnoitellut rivit yhteensä'],['4 levyä','18 mm koivuvaneri'],['8 + 2 lankkua','48×148 ja 48×98, 5,4 m'],['3300 mm','pisin kuljetettava kappale'],[Math.round(kg/10)*10+' kg','puu ja levyt yhteensä']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+$('sum').innerHTML=[[Math.round(tot)+' €','Bauhaus + Biltema yhteensä'],['4 levyä','18 mm koivuvaneri'],['8 + 2 lankkua','48×148 ja 48×98, 5,4 m'],['3300 mm','pisin kuljetettava kappale'],[Math.round(kg/10)*10+' kg','puu ja levyt yhteensä']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
 let n=0;const row=(k,b,s,q)=>`<li><label><input type="checkbox" id="${k}"><span class="t"><b>${b}</b><small>${s}</small></span><span class="q">${q}</span></label></li>`;
-$('shop').innerHTML=shop.map((g,i)=>`<div><h3>${g[0]}</h3><ul>${g[1].map((r,j)=>!r?'':row(`o${i}-${j}`,r[5]?`<a href="${B+r[5]}">${r[0]}</a>`:r[0],r[1],r[2]?`${r[2]} ${r[3]}`:'')).join('')}</ul></div>`).join('');
+$('shop').innerHTML=shop.map((g,i)=>{const s=g[1].reduce((a,r)=>a+(r[4]?r[2]*r[4]:0),0);return `<div><h3>${g[0]}${s?` <span class="gs">${eur(s)}</span>`:''}</h3>${g[2]?`<p class="m">${g[2]}</p>`:''}<ul>${g[1].map((r,j)=>row(r[6]||`o${i?'x'+i:0}-${j}`,r[5]?`<a href="${r[5].startsWith('http')?r[5]:B+r[5]}">${r[0]}</a>`:r[0],r[1],r[2]?`${r[2]} ${r[3]}`:'')).join('')}</ul></div>`;}).join('');
+const pu=[['Puuruuvi 5×60','wurth-yleisruuvi-uppokanta-5x60mm-500kpl','Würth, 500 kpl',17.99,26.85],['Puuruuvi 6×80','wurth-yleisruuvi-muovirasia-6x80mm-t30-80kpl','Würth, 80 kpl',8.49,10.95],['Puuruuvi 6×120','wurth-yleisruuvi-muovirasia-6x120mm-t30-80kpl','Würth, 80 kpl',11.99,17.95],['Ankkuriruuvi 5×40','h-h-ankkuriruuvi-5x40-c4-tx20-250kpl','H&amp;H C4, 250 kpl',12.99,14.95]];
+$('pu').innerHTML=pu.map(r=>`<tr><td>${r[0]}</td><td><a href="https://www.puuilo.fi/${r[1]}">${r[2]}</a></td><td>${eur(r[3])}</td><td>${eur(r[4])}</td></tr>`).join('')+`<tr><th>Yhteensä</th><td></td><th>${eur(pu.reduce((a,r)=>a+r[3],0))}</th><th>${eur(pu.reduce((a,r)=>a+r[4],0))}</th></tr>`;
 
 const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const sheets=[
