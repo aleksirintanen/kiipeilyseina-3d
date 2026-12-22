@@ -99,7 +99,7 @@ tr:last-child td{border-bottom:0}
       <button data-v="sivulta">Sivulta</button>
       <button data-v="takaa">Takaa</button>
       <button data-v="ylhaalta">Ylhäältä</button>
-    </div>
+    <button class="arb">AR</button></div>
   </div>
   <div id="info"><b>Napauta osaa</b><span class="m">niin se avautuu omana mallinaan: tarkat mitat, kulmat ja sahausohje. Vedä kääntääksesi, nipistä tai rullaa zoomataksesi.</span></div>
   <aside>
@@ -146,6 +146,8 @@ tr:last-child td{border-bottom:0}
       <input id="share" readonly style="width:100%;font:12px ui-monospace,monospace;padding:6px;margin:4px 0 8px;box-sizing:border-box" onclick="this.select()">
       <button id="copylink">Kopioi linkki</button> <span id="linkmsg" class="m"></span>
       <p></p>
+      <button class="arb">Katso huoneessa (AR)</button>
+      <p id="armsg" class="note" style="margin:8px 0 14px">Avaa seinän iPhonen tai iPadin AR-esikatseluun oikeassa koossa. Mukaan tulevat osat, jotka on valittu kohdassa Näytä osat. Huone ja mitat jäävät pois.</p>
       <button id="obj">Kopioi OBJ-tiedosto</button>
       <p id="objmsg">Kopioi näkyvät osat OBJ-muodossa (mm, Y ylös). Liitä tekstieditoriin ja tallenna nimellä seina.obj, niin malli aukeaa esimerkiksi SketchUpissa, Blenderissä tai Fusionissa.</p>
     </div>
@@ -532,7 +534,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tween=null;
 function go(v){const to=new T.Vector3(...VIEWS[v]);if(reduce){camera.position.copy(to);controls.target.copy(TARGET);return;}
   tween={from:camera.position.clone(),tf:controls.target.clone(),to,t0:performance.now()};}
-document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+document.querySelectorAll('.views button[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 
 LAYERS.forEach(l=>document.getElementById('ly-'+l.g).addEventListener('change',e=>{groups[l.g].visible=e.target.checked;}));
 document.getElementById('xray').addEventListener('change',e=>{plyMats.forEach(m=>{m.transparent=e.target.checked;m.opacity=e.target.checked?0.3:1;m.depthWrite=!e.target.checked;m.needsUpdate=true;});});
@@ -767,6 +769,34 @@ function loop(now){
   if(osa.open)osaFrame();else{controls.update();renderer.render(scene,camera);placeLabels();}
   requestAnimationFrame(loop);
 }
+// AR: näkyvä seinä USDZ-tiedostoksi oikeassa koossa (metreinä), ilman huonetta ja mittoja
+function makeUSDZ(){
+  scene.updateMatrixWorld(true);const B=new Map(),v=new T.Vector3(),m=new T.Matrix4(),nm=new T.Matrix3(),lo=[1e9,1e9],hi=[-1e9,-1e9];
+  const put=(o,mat)=>{const c=o.material.color.clone().convertSRGBToLinear(),op=o.material.transparent?o.material.opacity:1,k=[c.r,c.g,c.b].map(x=>x.toFixed(3)).join(', ')+'|'+op.toFixed(2);
+    if(!B.has(k))B.set(k,{p:[],n:[],i:[]});const b=B.get(k),g=o.geometry,P=g.attributes.position,N=g.attributes.normal,b0=b.p.length,flip=mat.determinant()<0;nm.getNormalMatrix(mat);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(mat);b.p.push([v.x,v.y,v.z]);lo[0]=Math.min(lo[0],v.x);hi[0]=Math.max(hi[0],v.x);lo[1]=Math.min(lo[1],v.z);hi[1]=Math.max(hi[1],v.z);
+      v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.n.push([v.x,v.y,v.z]);}
+    const n=g.index?g.index.count:P.count,ix=i=>b0+(g.index?g.index.getX(i):i);for(let i=0;i+2<n;i+=3)b.i.push(ix(i),ix(flip?i+2:i+1),ix(flip?i+1:i+2));};
+  LAYERS.forEach(l=>{const G=groups[l.g];if(l.g==='mitat'||l.g==='seina'||!G.visible)return;
+    G.traverseVisible(o=>{if(!o.isMesh)return;if(o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);put(o,m.clone().premultiply(o.matrixWorld));}else put(o,o.matrixWorld);});});
+  const cx=(lo[0]+hi[0])/2,cz=(lo[1]+hi[1])/2,f=x=>+x.toFixed(4);let ms='',me='',k=0;
+  B.forEach((b,key)=>{const [c,op]=key.split('|'),id=k++;
+    ms+=`def Material "M${id}" {\ntoken outputs:surface.connect = </Seina/Mat/M${id}/S.outputs:surface>\ndef Shader "S" {\nuniform token info:id = "UsdPreviewSurface"\ncolor3f inputs:diffuseColor = (${c})\nfloat inputs:opacity = ${+op}\nfloat inputs:roughness = 0.8\nfloat inputs:metallic = 0\ntoken outputs:surface\n}\n}\n`;
+    me+=`def Mesh "O${id}" (\nprepend apiSchemas = ["MaterialBindingAPI"]\n) {\nuniform bool doubleSided = 1\nint[] faceVertexCounts = [${Array(b.i.length/3).fill(3).join(',')}]\nint[] faceVertexIndices = [${b.i.join(',')}]\nnormal3f[] normals = [${b.n.map(q=>`(${q.map(x=>+x.toFixed(2)).join(',')})`).join(',')}] (\ninterpolation = "vertex"\n)\npoint3f[] points = [${b.p.map(q=>`(${f((q[0]-cx)/1000)},${f(q[1]/1000)},${f((q[2]-cz)/1000)})`).join(',')}]\nuniform token subdivisionScheme = "none"\nrel material:binding = </Seina/Mat/M${id}>\n}\n`;});
+  const D=new TextEncoder().encode(`#usda 1.0\n(\ndefaultPrim = "Seina"\nmetersPerUnit = 1\nupAxis = "Y"\n)\ndef Xform "Seina" (\nkind = "component"\n) {\ntoken preliminary:anchoring:type = "plane"\ntoken preliminary:planeAnchoring:alignment = "horizontal"\ndef Scope "Mat" {\n${ms}}\n${me}}\n`);
+  // USDZ on pakkaamaton zip, jossa data alkaa 64 tavun rajalta
+  let crc=-1;const tb=new Uint32Array(256).map((_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n;});for(let i=0;i<D.length;i++)crc=crc>>>8^tb[(crc^D[i])&255];crc=(crc^-1)>>>0;
+  const nm8=new TextEncoder().encode('seina.usda'),nl=nm8.length,ex=(64-(30+nl)%64+(((64-(30+nl)%64)<4)?64:0)),H=new Uint8Array(30+nl+ex),C=new Uint8Array(46+nl),E=new Uint8Array(22),h=new DataView(H.buffer),c=new DataView(C.buffer),e=new DataView(E.buffer);
+  const com=(d,o)=>{d.setUint16(o,20,1);d.setUint16(o+8,0x21,1);d.setUint32(o+10,crc,1);d.setUint32(o+14,D.length,1);d.setUint32(o+18,D.length,1);d.setUint16(o+22,nl,1);};
+  h.setUint32(0,0x04034b50,1);com(h,4);h.setUint16(28,ex,1);H.set(nm8,30);h.setUint16(30+nl,0x1986,1);h.setUint16(32+nl,ex-4,1);
+  c.setUint32(0,0x02014b50,1);c.setUint16(4,20,1);com(c,6);C.set(nm8,46);
+  e.setUint32(0,0x06054b50,1);e.setUint16(8,1,1);e.setUint16(10,1,1);e.setUint32(12,C.length,1);e.setUint32(16,H.length+D.length,1);
+  return new Blob([H,D,C,E],{type:'model/vnd.usdz+zip'});}
+document.querySelectorAll('.arb').forEach(b=>b.addEventListener('click',()=>{
+  const a=document.createElement('a'),u=URL.createObjectURL(makeUSDZ()),ar=a.relList.supports&&a.relList.supports('ar');
+  if(ar){a.rel='ar';a.appendChild(document.createElement('img'));a.href=u+'#allowsContentScaling=0';}else a.href=u;
+  a.download='kiipeilyseina.usdz';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  if(!ar)document.getElementById('armsg').textContent='Tiedosto kiipeilyseina.usdz latautui. Avaa se iPhonella tai iPadilla, niin näet seinän huoneessasi.';}));
 requestAnimationFrame(loop);
 }
 }
