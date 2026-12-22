@@ -62,7 +62,7 @@ a{color:inherit}footer{padding:24px 0 50px}
 <h3>Huomioitavaa</h3>
 <p><b>Sidekaista on 2964 mm</b>, eli pidempi kuin levy. Se tehdään kahdesta palasta, joiden sauma peitetään 400 mm limityspalalla (liima ja ruuvit). Sauman kohdalla paksuus on 36 mm, joten sijoita se patjan alle.</p>
 <p><b>Kaaren kulmalevyt tulevat vastakkain 48 mm puun läpi.</b> Kiinnitä kaaren toinen levy 3 mm ja toinen 13 mm yläpalkin alapinnan yläpuolelle, jotta ruuvit eivät osu toisiinsa.</p>
-<p><b>Kulmarautojen kantavuus:</b> kaaren rautaparin pitää kestää vähintään 5 kN. Tuotesivulla arvoa ei ole, joten pyydä valmistajan taulukko tai kysy myyjältä.</p>
+<p><b>Kulmarautojen kantavuus:</b> kaaren rautaparin pitää kestää vähintään 5 kN viidellä ruuvilla haaraa kohti. Jos et saa tästä tietoa, ruuvaa kaarten levyihin joka reikä. Tuotesivulla arvoa ei ole, joten pyydä valmistajan taulukko tai kysy myyjältä.</p>
 <p><b>Liitokset:</b> <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/?a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500&j=1">3D-mallissa on jokainen liitos</a> lähikuvana, tarvikkeineen ja työvaiheineen kokoamisjärjestyksessä. Ruuvimäärät tässä listassa tulevat sieltä.</p></section>
 <footer class="m">Levyjaossa on 4 mm varaa sahanterälle. Tarkat piirrokset ja reikien paikat: klikkaa osaa 3D-mallissa.</footer>
 </main>
@@ -79,9 +79,9 @@ const shop=[
  ['Kulmalevy Essve 90×90×65×2,0 vahvistettu CE','à 2,50 €. Kaaret 9, portaalitolpan jalka 2, taustarima 2, varalla 2',15,'kpl',2.5,'kulmalevy-essve-90-x-90-x-65-x-2-0-mm-vahv-ce'],
  null,
  null,
- ['Ankkuriruuvi Essve 5×40, 250 kpl','à 20,25 €. Rautoihin. Mallissa 202 kpl, mutta oikeassa raudassa voi olla enemmän reikiä',2,'pkt',20.25,'ankkuriruuvi-essve-5-x-40-mm-250-kpl'],
- ['Puuruuvi Essve 5×60, 100 kpl','à 12,15 €. Vanerit ja L-nurkat runkoon. Tarve 290 kpl',4,'pkt',12.15,'puuruuvi-essve-essdrive-cut-5-0-x-60-mm-uk-fzb-100'],
- ['Puurakenneruuvi 6×80, 100 kpl','14,90 €. Yläpalkin lankut, nurjahdustuet ja sivutuet. Tarve 71 kpl',1,'pkt',14.9,'puurakenneruuvi-fix-master-ultra-c4-6-0x80-uppokanta-tx-100-kpl'],
+ ['Ankkuriruuvi Essve 5×40, 250 kpl','à 20,25 €. Rautoihin. Mallissa 150 kpl. Paketti riittää, vaikka täyttäisit kaarten levyjen kaikki reiät (202 kpl)',1,'pkt',20.25,'ankkuriruuvi-essve-5-x-40-mm-250-kpl'],
+ ['Puuruuvi Essve 5×60, 100 kpl','à 12,15 €. Vanerit ja L-nurkat runkoon. Tarve 234 kpl',3,'pkt',12.15,'puuruuvi-essve-essdrive-cut-5-0-x-60-mm-uk-fzb-100'],
+ ['Puurakenneruuvi 6×80, 100 kpl','14,90 €. Yläpalkin lankut, nurjahdustuet ja sivutuet. Tarve 59 kpl',1,'pkt',14.9,'puurakenneruuvi-fix-master-ultra-c4-6-0x80-uppokanta-tx-100-kpl'],
  ['Puuruuvi Essve 6×120','30,35 €. Kaarten alapäät, kikkerin runko ja tolpat. Tarve 58 kpl, tarkista pakkauskoko',1,'pkt',30.35,'puuruuvi-essdrive-essve-6-0-x-120-uppokanta'],
  ['Puuliima Kiilto B3, 3/4 l','17,90 €. Yläpalkki, topout ja sidekaista',1,'kpl',17.9,'puuliima-kiilto-b3-3-4-l']]],
 ['Etsi hyllystä tai kysy',[
@@ -124,7 +124,7 @@ for(const k in boards)$(k).insertAdjacentHTML('beforeend',boards[k].map(([id,c,a
  return `<div class="bd"><label style="grid-template-columns:28px 1fr;padding:0;align-items:center"><input type="checkbox" id="k${id}"><b class="t">${id}: katkaise ${c} mm kohdalta (${id}a), loppu noin ${5400-c} (${id}b)</b></label><div class="bar">${seg(a,c)}${seg(b,5400-c,1)}</div></div>`;}).join(''));
 
 const home=[['Suorat katkaisut, 48×148',[
-['Yläpalkki 3260','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80, k/k 300 kahdessa rivissä), katkaise sitten','1','portaalipalkki'],['Takalattiapalkki 2964','P3a','1','etutaka'],['Tolpat 2287','P3b ja P4b, molemmat täsmälleen samaan mittaan','2','oikea:tolppa,vasen:portaalitolppa'],['Kikkerin vaakapalkki 2240','P5b','1','vaakapalkki'],['Sivulattiapalkit','P1b: vasen 2015, P2b: oikea 1998','2','vasen:sivulattia-2015,oikea:sivulattia-1998'],null,['Hangboardin taustarima 924','P6b','1','hbrima']]],
+['Yläpalkki 3260','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80 noin 250 mm välein vuorotellen kahteen riviin), katkaise sitten','1','portaalipalkki'],['Takalattiapalkki 2964','P3a','1','etutaka'],['Tolpat 2287','P3b ja P4b, molemmat täsmälleen samaan mittaan','2','oikea:tolppa,vasen:portaalitolppa'],['Kikkerin vaakapalkki 2240','P5b','1','vaakapalkki'],['Sivulattiapalkit','P1b: vasen 2015, P2b: oikea 1998','2','vasen:sivulattia-2015,oikea:sivulattia-1998'],null,['Hangboardin taustarima 924','P6b','1','hbrima']]],
 ['Vinot katkaisut, 48×148',[
 ['Kaaret 3021','P4a–P8a. Alapää jiiri 40° ja kärjen viisto 50° käsisirkkelillä, yläpään lovi 40°/50° käsisahalla viimeistellen','5','kaari'],null]],
 ['48×98',[
