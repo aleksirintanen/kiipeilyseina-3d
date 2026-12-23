@@ -93,7 +93,7 @@ const shop=[
  ['Aluslevy 25×25, reikä 9 mm, 10 kpl','tuotenro 89-903, 7,55 €. M8-pultteihin riman taakse, tarve 4 kpl. Pyöreä Ø30 ei mahdu, kun pulttien väli on 28 mm',1,'pkt',7.55,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/aluslevyt/nelikulmainen-aluslevy-m9-25-x-25-mm-kuumasinkittya-10-kpl-2000054851','bi-nelio'],
  ['Aluslevy M8×16, 25 kpl','tuotenro 89-748, 3,35 €. Kansiruuvien ja M8-pulttien kantojen alle, tarve 8 kpl',1,'pkt',3.35,'https://www.biltema.fi/rakentaminen/ruuvit-ja-kiinnitystarvikkeet/aluslevyt/pyorea-aluslevy-m8-x-16-mm-sahkosinkittya-25-kpl-2000054835','bi-m8levy']],'Hinnat biltema.fi. Tuotenumerolla löydät hyllystä.'],
 ['Kysy tiskiltä tai pulttiliikkeestä',[
- ['Pultti M12×130, 2 aluslevyä ja lukkomutteri','reunakaari tolppaan. Ei löytynyt Bauhausin eikä Bilteman verkkokaupasta, Bilteman pisin kuusiopultti on M12×100 ja se on liian lyhyt',1,'sarja',0,'','ky-m12'],
+ ['Pultti M10×120, 2 aluslevyä ja lukkomutteri','reunakaari tolppaan. Kuusiopultti 8.8. K-Rauta myy 25 kpl paketissa, Prisma pienemmässä. Kysy ensin yhtä irtona',1,'sarja',0,'','ky-m10'],
  ['Teräsputki Ø32, pituus 920','leuanvetotanko. Varmista, että putki sopii kannakkeeseen, ja lukitse se sivusuunnassa esim. putkikiristimillä',1,'kpl',0,'','ky-putki']]],
 ['Kiipeilykaupasta',[
  ['Hangboard','enintään 600 mm leveä',1,'kpl',0,'','ki-hb'],
@@ -102,7 +102,7 @@ const shop=[
  ['Otteet ja M10-pultit','pultin pituus otteen mukaan','','',0,'','ki-otteet'],
  ['Putoamismatto','seinän eteen','','',0,'','ki-matto']]],
 ['Tarkista kotoa',[
- ['Terät ja kärjet','poranterät 4, 5,5, 10, 12, 13 ja 28 mm, TX20-, TX25- ja TX30-kärjet','',''],
+ ['Terät ja kärjet','poranterät 4, 5,5, 10, 11, 12 ja 28 mm, TX20-, TX25- ja TX30-kärjet','',''],
  ['Sahat ja apuvälineet','käsisirkkeli ja ohjainkisko, jiirisaha, käsisaha, puristimet, 150-hiomapaperi','',''],
  ['Kauppaan mukaan','mittanauha, kynä, teippiä tunnuksiin, työkäsineet, kuormaliinat','','']]]];
 let tot=0;shop.forEach(g=>g[1].forEach(r=>{if(r&&r[4])tot+=r[2]*r[4];}));
@@ -123,14 +123,14 @@ $('sheets').innerHTML=sheets.map(s=>`<figure><figcaption>Levy ${s.n}</figcaption
 const order='Levysahaus, koivuvaneri 18 mm 1220×2440, 4 levyä. Mitat mm:\n'+sheets.map(s=>`${s.n}: ${s.do.join('. ')}.`).join('\n')+'\nYhteensä 6 suoraa leikkausta. Kaikki palat ja loppupalat mukaan.';
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(order);$('msg').textContent='Kopioitu.';}catch(e){$('msg').textContent='Kopiointi ei onnistunut, näytä kuvat.';}};
 
-const boards={b148:[['P1',3300,[['Yläpalkki 3180',3180]],[['Sivulattia vasen 1874',1874]]],['P2',3300,[['Yläpalkki 3180',3180]],[['Sivulattia oikea 1859',1859]]],['P3',3000,[['Takalattia 2884',2884]],[['Tolppa 2271',2271]]],['P4',2950,[['Kaari 2921',2921]],[['Portaalitolppa 2271',2271]]],['P5',2950,[['Kaari 2921',2921]],[['Kikkeripalkki 2240',2240]]],['P6',2950,[['Kaari 2921',2921]],[['Tausta-rima 844',844]]],['P7',2950,[['Kaari 2921',2921]],[]],['P8',2950,[['Kaari 2921',2921]],[]]],
+const boards={b148:[['P1',3300,[['Yläpalkki 3180',3180]],[['Sivulattia vasen 1874',1874]]],['P2',3300,[['Yläpalkki 3180',3180]],[['Sivulattia oikea 1874',1874]]],['P3',3000,[['Takalattia 2884',2884]],[['Tolppa 2271',2271]]],['P4',2950,[['Kaari 2921',2921]],[['Portaalitolppa 2271',2271]]],['P5',2950,[['Kaari 2921',2921]],[['Kikkeripalkki 2240',2240]]],['P6',2950,[['Kaari 2921',2921]],[['Tausta-rima 844',844]]],['P7',2950,[['Kaari 2921',2921]],[]],['P8',2950,[['Kaari 2921',2921]],[]]],
 b98:[['S1',2460,[['Sivutuki 1860',1860],['497',497]],[['Sivutuki 1309',1309],['54',285]]],['S2',2700,[...Array(5)].map(()=>['500',500]),[['500',500],['500',500],['500',500],['Vinotuki 762',762]]]]};
 const bars=boards;
 for(const k in boards)$(k).insertAdjacentHTML('beforeend',boards[k].map(([id,c,a,b])=>{const seg=(L,len,last)=>{const u=L.reduce((s,p)=>s+p[1],0);return L.map((p,i)=>`<i style="width:${p[1]/54}%">${p[0]}</i>`).join('')+`<i class="x ${last?'':'c'}" style="width:${(len-u)/54}%;${last?'':'border-right:4px solid var(--cut)'}"></i>`;};
  return `<div class="bd"><label style="grid-template-columns:28px 1fr;padding:0;align-items:center"><input type="checkbox" id="k${id}"><b class="t">${id}: katkaise ${c} mm kohdalta (${id}a), loppu noin ${5400-c} (${id}b)</b></label><div class="bar">${seg(a,c)}${seg(b,5400-c,1)}</div></div>`;}).join(''));
 
 const home=[['Suorat katkaisut, 48×148',[
-['Yläpalkki 3180','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80 noin 250 mm välein vuorotellen kahteen riviin), katkaise sitten','1','portaalipalkki'],['Takalattiapalkki 2884','P3a','1','etutaka'],['Tolpat 2271','P3b ja P4b, molemmat täsmälleen samaan mittaan','2','oikea:tolppa,vasen:portaalitolppa'],['Kikkerin vaakapalkki 2240','P5b','1','vaakapalkki'],['Sivulattiapalkit','P1b: vasen 1874, P2b: oikea 1859','2','vasen:sivulattia-1874,oikea:sivulattia-1859'],null,['Hangboardin taustarima 844','P6b','1','hbrima']]],
+['Yläpalkki 3180','P1a + P2a: liimaa ja ruuvaa ensin yhteen (6×80 noin 250 mm välein vuorotellen kahteen riviin), katkaise sitten','1','portaalipalkki'],['Takalattiapalkki 2884','P3a','1','etutaka'],['Tolpat 2271','P3b ja P4b, molemmat täsmälleen samaan mittaan','2','oikea:tolppa,vasen:portaalitolppa'],['Kikkerin vaakapalkki 2240','P5b','1','vaakapalkki'],['Sivulattiapalkit 1874','P1b ja P2b, molemmat täsmälleen samaan mittaan','2','sivulattia-1874'],null,['Hangboardin taustarima 844','P6b','1','hbrima']]],
 ['Vinot katkaisut, 48×148',[
 ['Kaaret 2921','P4a–P8a. Alapää jiiri 38° ja kärjen viisto 52° käsisirkkelillä, yläpään lovi 38°/52° käsisahalla viimeistellen','5','kaari'],null]],
 ['48×98',[
