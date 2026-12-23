@@ -114,9 +114,15 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="presets" role="group" aria-label="Valmis paketti"><button data-p="38" aria-pressed="false">38° seinä</button><button data-p="40" aria-pressed="false">40° seinä</button></div>
       <p style="margin:12px 0 0">Ostos- ja sahausohje: <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-38.html">38°</a> tai <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-40.html">40°</a></p>
       <p style="margin:8px 0 0">Kuvallinen kasausohje: <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/kasaus-38.html">38°</a> tai <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/kasaus-40.html">40°</a></p>
-      <p style="margin:8px 0 0"><a href="https://aleksirintanen.github.io/kiipeilyseina-3d/volyymit.html">Volyymit hukkavanerista</a></p>
       <p class="note" id="presetnote" role="status"></p>
       <div id="jbox" hidden><button id="jbtn" aria-pressed="false">Näytä liitokset</button><p class="note">Raudat, ruuvit ja pultit paikoillaan. Napauta numeroa, niin liitos avautuu lähikuvana tarvikkeineen.</p></div>
+    </div>
+    <div class="box">
+      <h2>Volyymit</h2>
+      <label><input type="checkbox" id="volon"> Näytä volyymit seinässä</label>
+      <button id="volnew" disabled>Vaihda sijoittelua</button>
+      <p class="note" id="volnote" role="status"></p>
+      <p style="margin:8px 0 0"><a href="https://aleksirintanen.github.io/kiipeilyseina-3d/volyymit.html">Sahauspiirrokset ja kasaus</a></p>
     </div>
     <div class="box">
       <h2>Seinän kulma</h2>
@@ -215,6 +221,7 @@ const LAYERS=[
  {g:'lattia',n:'Lattiakehys',c:'#8a5a2b',on:true},
  {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
  {g:'liitokset',n:'Liitosten kiinnikkeet',c:'#c8102e',on:false},
+ {g:'volyymit',n:'Volyymit',c:'#2f7f83',on:false},
  {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
  {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true},
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
@@ -223,7 +230,7 @@ const EXTRA={
  patja:{n:'Ocun Incubator 210 × 100 cm',m:'Kaksi patjaa poikittain peräkkäin kikkeristä alkaen, keskellä paneelin alla. Pinta noin 100 mm, kikkeri 150 mm.',q:'2',mat:'yhteensä 2,1 × 2,0 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
+document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'||l.g==='volyymit'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
 
 const stage=document.getElementById('stage');
 if(!window.THREE||!THREE.OrbitControls){document.getElementById('load').textContent='3D-kirjasto ei latautunut. Lataa sivu uudelleen.';}
@@ -275,16 +282,47 @@ const CFG={35:{L:2650,h:98,gap:1000},38:{L:2750,h:148,gap:950},40:{L:2850,h:148,
 let deg=35,lev=3,topH=0,GEO=null,nuts=null,sel=null;
 const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
-const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat'];
+const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat','volyymit'];
 const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=v=>String(v).replace('.',',');
 const KICK=150,FRAME=3180,ROOMW=3250;// rungon ulkoleveys portaalissa (listojen väli 3220) ja huoneen leveys
+// volyymit hukkavanerista (volyymit.html): esimerkkisijoittelu paneeliin, vS = sijoittelun numero, 0 = ei näytetä
+let vS=0,vPos=[];
+const VK={iso:{b:480,scr:[-150,0,150],nut:[[-110,60],[110,60],[0,110]]},pieni:{b:220,scr:[-50,50],nut:[]}};
+const volCount=()=>deg===38?[2,6]:deg===40?[1,10]:[1,6];
+function addVolumes({L,SN,CS,cx,NR,COLS,DR}){
+  vPos=[];const note=document.getElementById('volnote'),btn=document.getElementById('volnew');document.getElementById('volon').checked=vS>0;document.getElementById('volon').disabled=false;btn.disabled=!vS;groups.volyymit.visible=vS>0;
+  const [nI,nP]=volCount();note.textContent=`${nI} ${nI>1?'isoa':'iso'} ja ${nP} pientä${deg===38||deg===40?', eli kaikki mitä levyjen hukasta saa':''}. Napauta volyymia, niin näet sen paikan.`;if(!vS)return;
+  let sd=vS*7919+deg*31+W;const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+  const segD=(p,a,b)=>{const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*u+(p[1]-a[1])*v)/(u*u+v*v)));return Math.hypot(p[0]-a[0]-t*u,p[1]-a[1]-t*v);};
+  const gapT=(A,B)=>{let m=1e9;[[A,B],[B,A]].forEach(([P,Q])=>P.forEach(p=>{if(inPoly(p,Q))m=-1;Q.forEach((q,i)=>m=Math.min(m,segD(p,q,Q[(i+1)%3])));}));return m;};
+  const make=(k,x,d,r)=>{const o=VK[k],R=o.b/Math.sqrt(3),H=o.b/Math.sqrt(6),pt=(X,Y)=>[x+X*Math.cos(r)-Y*Math.sin(r),d+X*Math.sin(r)+Y*Math.cos(r)];
+    const v=[90,210,330].map(a=>pt(R*Math.cos(a*Math.PI/180),R*Math.sin(a*Math.PI/180))),scr=[];
+    for(let i=0;i<3;i++){const A=v[i],B=v[(i+1)%3],M=[(A[0]+B[0])/2,(A[1]+B[1])/2],u=[(B[0]-A[0])/o.b,(B[1]-A[1])/o.b];o.scr.forEach(q=>scr.push([M[0]+u[0]*q-u[1]*17.3,M[1]+u[1]*q+u[0]*17.3]));}
+    return {k,x,d,r,v,scr,H};};
+  const onK=p=>{for(let k=0;k<NR;k++)if(Math.abs(p[0]-cx(k))<=18)return true;return false;};
+  const ok=q=>q.v.every(p=>p[0]>25&&p[0]<W-45&&p[1]>90&&p[1]<L-40)&&vPos.every(o=>gapT(o.v,q.v)>=60)
+    &&q.scr.every(p=>!COLS.some(x=>Math.abs(x-p[0])<16&&DR.some(d=>Math.hypot(x-p[0],d-p[1])<16))&&[1220,2440].every(s=>Math.abs(p[1]-s)>12))
+    &&(q.k==='pieni'||q.scr.filter(onK).length>=3);
+  const place=(k,n)=>{for(let i=0;i<n;i++){let best=null,bs=-1;for(let t=0,g=0;t<60000&&g<10;t++){const q=make(k,rnd()*W,rnd()*L,rnd()*Math.PI*2/3);if(!ok(q))continue;g++;const s=vPos.length?Math.min(...vPos.map(o=>Math.hypot(o.x-q.x,o.d-q.d))):rnd();if(s>bs){bs=s;best=q;}}if(best)vPos.push(best);}};
+  place('iso',nI);place('pieni',nP);
+  const up=new T.Vector3(0,CS,SN),out=new T.Vector3(0,-SN,CS),P3=(x,d,h)=>new T.Vector3(x,KICK,0).addScaledVector(up,d).addScaledVector(out,h);
+  let nI2=0,nP2=0;
+  vPos.forEach((q,i)=>{const id='vol'+i,o=VK[q.k],V=q.v.map(p=>P3(p[0],p[1],.5)),A=P3(q.x,q.d,q.H),pos=[];for(let j=0;j<3;j++)[V[j],V[(j+1)%3],A].forEach(p=>pos.push(p.x,p.y,p.z));
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    const m=new T.Mesh(g,new T.MeshLambertMaterial({color:q.k==='iso'?0x2f7f83:i%2?0xe08a2e:0x2f7f83,side:T.DoubleSide}));m.userData.part=id;
+    groups.volyymit.add(m,new T.LineSegments(new T.EdgesGeometry(g,5),new T.LineBasicMaterial({color:0x10282a,transparent:true,opacity:.6})));pickables.push(m);
+    for(let j=0;j<3;j++){const a=V[j],b=V[(j+1)%3],M=a.clone().add(b).multiplyScalar(.5),u=b.clone().sub(a).normalize(),w=A.clone().sub(M).normalize(),n=u.clone().cross(w);
+      const disc=(p,r,c)=>{const e=new T.Mesh(new T.CylinderGeometry(r,r,1.2,14),new T.MeshLambertMaterial({color:c}));e.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),n);e.position.copy(M).addScaledVector(u,p[0]).addScaledVector(w,p[1]).addScaledVector(n,.8);e.userData.part=id;groups.volyymit.add(e);};
+      o.nut.forEach(p=>disc(p,7,0x1c1c1c));o.scr.forEach(p=>disc([p,30],4.5,0xc9c9c9));}
+    EXTRA[id]={n:q.k==='iso'?`Iso volyymi ${++nI2}`:`Pieni volyymi ${++nP2}`,m:`Keskikohta ${Math.round(q.x)} mm paneelin vasemmasta reunasta ja ${Math.round(q.d)} mm paneelin alareunasta pintaa pitkin.${q.k==='iso'?` Ruuveista ${q.scr.filter(onK).length} osuu kaareen.`:''}`,q:'1',mat:`pyramidi ${o.b} mm, korkeus ${Math.round(q.H)} mm`};});
+}
 function buildWall(){
   groups.patja.children.filter(o=>o.userData.dyn).forEach(o=>{groups.patja.remove(o);o.geometry.dispose();});
   groups.patja.children.forEach(o=>o.visible=!dual);
   WALLG.forEach(g=>{const G=groups[g];while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();}});
   pickables.length=0;plyMats.length=0;labels.forEach(l=>l.el.remove());labels.length=0;sel=null;
   groups.patja.children.forEach(o=>{if(o.isMesh)pickables.push(o);});
-  if(dual){JO=null;buildDual();uiState();renderJoints();return;}
+  if(dual){JO=null;buildDual();vPos=[];{const e=document.getElementById('volon');e.disabled=true;e.checked=false;document.getElementById('volnew').disabled=true;document.getElementById('volnote').textContent='Volyymit näkyvät vain yhden profiilin seinässä.';}uiState();renderJoints();return;}
   if(portal&&W<3000&&!topH)topH=150;
   const C=CFG[deg],L=lev===2?2440:C.L,h=C.h,th=deg*Math.PI/180,SN=Math.sin(th),CS=Math.cos(th);
   const F=(d,o=0)=>[d*SN-o*CS,KICK+d*CS+o*SN];
@@ -479,6 +517,7 @@ function buildWall(){
   document.getElementById('figs').innerHTML=[[WT,PO?`rungon leveys (paneeli ${W})`:`leveys (paneeli ${W})`],[deg+'°','kaltevuus pystystä'],[D,'syvyys'],[HT,'korkeus'],[L,'paneelin pituus']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   document.getElementById('cfgnote').textContent=`Paneeli ${L} mm, kaaret 48×${h} (${NR} kpl, k/k ${Math.round(pitch)}), ${PT?'tolpat vain päissä (vasemmalla portaalitolppa huoneen seinän vieressä)':'yksinkertaiset tolpat'}. Paneeliin ${pS} vanerilevyä${W>2440?' (saumat lomittain kaarten kohdalla)':extra>0?` (kolmannesta ${extra} mm yläkaista)`:''}.${hatch?` Huoltoluukku ${Math.round(2*pitch)}×1220 keskellä alinta riviä.`:''} ${PO?`Vasemmassa aukossa portaali: ${PO.open} mm aukko, hangboard ja irrotettava leuanvetotanko (${Math.round(PO.zBar)} mm). `:''}${leftEnd?'Päätyseinät':'Päätyseinä'}: ${sideSheets?`${sideSheets} lisälevy${sideSheets>1?'ä':''}`:(W>2440?'mahtuu paneelilevyjen jämistä':'mahtuu kolmannen levyn jämästä')}.`;
   if(topH)document.getElementById('cfgnote').textContent+=` Yläreunassa ${topH} mm pystysuora topout-lauta.`;
+  addVolumes({L,SN,CS,cx,NR,COLS,DR});
   uiState();renderJoints();
 }
 function uiState(){
@@ -943,7 +982,7 @@ function renderJoints(){
   setJ(jOn);
 }
 const jMarks=[];let jSaved=null;
-function setJ(on){jOn=on&&!!JO;const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
+function setJ(on){jOn=on&&!!JO;groups.volyymit.visible=vS>0&&!jOn;const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
   groups.liitokset.visible=jOn;const ck=g=>document.getElementById('ly-'+g),sw=(g,v)=>{ck(g).checked=v;groups[g].visible=v;};
   if(jOn&&!jSaved){jSaved={};['mitat','tmutterit','seina'].forEach(g=>{jSaved[g]=ck(g).checked;sw(g,false);});}
   if(!jOn&&jSaved){for(const g in jSaved)sw(g,jSaved[g]);jSaved=null;}
@@ -1228,7 +1267,7 @@ document.querySelectorAll('#sdegs button').forEach(b=>b.addEventListener('click'
 document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;buildWall();buildRoom();});
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
-function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(jOn?'&j=1':'');}
+function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(jOn?'&j=1':'');}
 // valmis paketti, jolle on ohje-38.html tai ohje-40.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
 const PRESETS={38:'a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
 function presetState(qs){const a=new URLSearchParams(qs),on=Object.keys(PRESETS).find(n=>{const b=new URLSearchParams(PRESETS[n]);return ['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));});
@@ -1241,9 +1280,12 @@ function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){retur
   topH=num('t',topH,v=>[0,150,200].includes(v));hatch=num('h',0,v=>v===0||v===1)===1;leftEnd=num('le',0,v=>v===0||v===1)===1;
   dual=num('d',0,v=>v===0||v===1)===1&&W>=3000;portal=num('p',0,v=>v===0||v===1)===1;if(dual&&!topH)topH=150;sdeg=num('sd',sdeg,v=>v===25||v===30);WSd=num('ws',WSd,v=>cl(v,800,1400));
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
+  vS=num('v',vS,v=>Number.isInteger(v)&&cl(v,0,999));
   gapIn.value=gap;angIn.value=ang;hcIn.value=Hc;document.getElementById('ws').value=WSd;
   document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;}
 loadURL(location.search);
+{let last=vS||1;document.getElementById('volon').addEventListener('change',e=>{if(vS)last=vS;vS=e.target.checked?last:0;buildWall();buildRoom();});
+ document.getElementById('volnew').addEventListener('click',()=>{vS=last=vS%999+1;buildWall();buildRoom();});}
 document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{loadURL('?'+PRESETS[b.dataset.p]);buildWall();buildRoom();}));
 document.getElementById('copylink').addEventListener('click',async()=>{const v=document.getElementById('share').value,m=document.getElementById('linkmsg');
   try{await navigator.clipboard.writeText(v);m.textContent='Kopioitu.';}catch(e){document.getElementById('share').select();m.textContent='Kopioi valittu linkki käsin.';}});
