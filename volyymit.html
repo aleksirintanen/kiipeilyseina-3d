@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volyymit hukkavanerista</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130f);--ink:light-dark(#1b1712,#f3ede2);--mute:light-dark(#5f574c,#b3a999);--line:light-dark(#d9d2c6,#3b352c);--ply:light-dark(#f0dcb0,#6d5a35);--wood:light-dark(#dfae6d,#80592b);--waste:light-dark(#efece6,#26221b);--cut:light-dark(#c4201a,#ff7a68);--band:light-dark(#1b1712,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#f8f3e9;padding:26px 0 22px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#d9d0c0}header a{color:#ffd48c}
+.sum{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:18px}.sum div{display:grid}.sum b{font-size:25px;line-height:1.1}.sum span{font-size:14px;color:#d9d0c0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:13px 10px;color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+section{padding:30px 0 12px}h2{font-size:27px;line-height:1.15;margin:0 0 6px;font-weight:800}h3{font-size:18px;margin:26px 0 6px}
+p{max-width:68ch;margin:6px 0}.m{color:var(--mute);font-size:14.5px}
+ul{list-style:none;margin:8px 0;padding:0}li{border-top:1px solid var(--line)}
+label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;cursor:pointer;align-items:start}
+input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--cut)}
+label b{font-weight:600}label small{display:block;font-size:14.5px;color:var(--mute)}label .q{font-weight:800;text-align:right;white-space:nowrap}
+label:has(:checked) .t{opacity:.5;text-decoration:line-through}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 44px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:30px 40px;margin-top:18px}
+figure{margin:0}figcaption{font-weight:800;font-size:18px;margin-bottom:6px}
+.sh{position:relative;aspect-ratio:2;background:var(--waste);border:1.5px solid var(--ink)}
+.sh svg{position:absolute;inset:0;width:100%;height:100%}.sh polygon{fill:var(--ply);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}.sh line{stroke:var(--cut);stroke-width:3;vector-effect:non-scaling-stroke}
+.sh span{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:600;line-height:1.15;text-align:center;width:max-content}.sh .v{writing-mode:vertical-rl}
+.do{margin:8px 0 0;padding:0 0 0 20px;list-style:decimal}.do li{border:0;padding:2px 0}
+.bd{margin:14px 0}.bd>b{font-size:15px}.bar{display:flex;height:46px;border:1.5px solid var(--ink);margin-top:4px;background:var(--waste)}
+.bar i{font-style:normal;font-size:13px;line-height:1.1;font-weight:600;background:var(--wood);display:grid;place-items:center;text-align:center;padding:0 2px;overflow:hidden;border-right:1px solid var(--ink)}.bar i.c{border-right:4px solid var(--cut)}.bar i.x{background:var(--waste);border:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px}.key i{display:inline-block;width:20px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
+.warn{border:2px solid var(--cut);padding:12px 16px;margin:18px 0}.warn p{margin:4px 0}
+button{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 16px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
+table{border-collapse:collapse;width:100%;max-width:520px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 8px 6px 0;border-top:1px solid var(--line)}
+a{color:inherit}footer{padding:24px 0 50px}
+.d3{display:block}.d3 a{display:inline-block;padding:8px 10px 8px 0;font-weight:600;color:var(--ink)}
+.gs{font-weight:600;color:var(--mute);white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.seg button{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#v3{position:relative;height:min(66vh,560px,105vw);background:var(--waste);border:1.5px solid var(--ink);overflow:hidden;touch-action:none}#v3 canvas{display:block}
+#v3 span{position:absolute;left:0;top:0;padding:1px 7px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
+.dr svg{display:block;width:100%;height:auto;max-width:620px}.dr text{fill:var(--ink);font:600 15px Archivo,system-ui,sans-serif}
+.dr .f{fill:var(--ply);stroke:var(--ink);stroke-width:2}.dr .i{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-dasharray:6 5}.dr .d{stroke:var(--cut);stroke-width:1.6;fill:none}.dr .h{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}.dr .s{fill:var(--cut)}.dr .g{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 4}
+.sh polygon.o{fill:var(--waste);stroke:var(--mute)}.sh polygon.v{fill:var(--ply)}.sh .o{color:var(--mute);font-weight:400}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px 40px}
+ol.st{margin:8px 0;padding-left:22px;list-style:decimal;max-width:68ch}ol.st li{border:0;padding:5px 0}
+</style></head><body>
+<header><div class="w"><h1>Volyymit hukkavanerista</h1>
+<p>Kolmisivuisia pyramideja seinän levyistä yli jäävästä 18 mm koivuvanerista. Kaikki kolmiot ovat samanmuotoisia, joten sahausasetuksia on vain kaksi. Takaisin: <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/">seinän 3D-malli</a>, sahausohje <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-38.html">38°</a> tai <a href="https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-40.html">40°</a>.</p></div></header>
+<nav aria-label="Osiot"><div class="w"><a href="#malli">3D-malli</a><a href="#kolmiot">Kolmiot</a><a href="#kaistat">Kaistat</a><a href="#levyt">Paikat levyillä</a><a href="#kasaus">Kasaus</a></div></nav>
+<main class="w">
+<section id="malli"><h2>3D-malli</h2>
+<div class="seg" id="koko" role="group" aria-label="Volyymin koko"><button data-k="iso">Iso 480</button><button data-k="pieni">Pieni 220</button></div>
+<div class="seg" id="tila" role="group" aria-label="Näkymä"><button data-t="koottu">Seinässä</button><button data-t="osat">Osat irti</button><button data-t="kolmio">Yksi kolmio</button></div>
+<div id="v3"></div><p class="m" id="vh"></p>
+<table style="margin-top:16px"><thead><tr><th>Mitat, mm</th><th>Iso</th><th>Pieni</th></tr></thead><tbody id="mt"></tbody></table></section>
+<section id="kolmiot"><h2>Kolmiot</h2><p>Sahaa kolme samanlaista kolmiota jokaiseen volyymiin. Mitat ovat levyn ulkopinnasta. Katkoviiva näyttää takapinnan, joka jää viisteiden takia pienemmäksi.</p><div class="two dr" id="tri"></div>
+<h3>Viisteet</h3><div class="two dr" id="bev"></div></section>
+<section id="kaistat"><h2>Kaistat</h2><p>Merkitse kolmiot kaistan ulkopintaan vuorotellen ylös ja alas. Jokainen vino viiva on 45° kaistan reunaan nähden, joten kulmamitta riittää. Viivaparien väliin jää 5 mm sahausvaraa.</p><div class="dr" id="str"></div></section>
+<section id="levyt"><h2>Paikat levyillä</h2><p>Sahaa ensin kaikki seinän osat. Reunaviivalla merkityt ovat seinän osia, väritetyt volyymejä. Levyjen tunnukset ovat samat kuin sahausohjeessa.</p>
+<h3>38° seinä: 2 isoa ja 6 pientä</h3><div class="sheets" id="s38"></div><h3>40° seinä: 1 iso ja 10 pientä</h3><div class="sheets" id="s40"></div></section>
+<section id="kasaus"><h2>Sahaus ja kasaus</h2>
+<div class="warn"><p><b>Älä viistä pieniä paloja irrallaan.</b> Pidä kaista puristimilla kiinni ja sahaa ohjainkiskoa pitkin. Harjoittele asetukset hukkapalalla, jossa ei ole volyymin osia.</p></div>
+<ol class="st">
+<li>Tee ensin pahvimalli tai yksi pieni volyymi. Silloin näet, että viisteet täsmäävät.</li>
+<li><b>Kaistan pitkät reunat:</b> kallista terä 35° niin, että takapinta jää kapeammaksi. Ulkopinnan leveydeksi jää isossa 240 mm ja pienessä 110 mm.</li>
+<li>Merkitse kolmiot ulkopintaan. Poraa ison volyymin T-muttereille reiät, kun kaista on vielä kokonainen: Ø12 tai oman mutterisi holkin mukaan.</li>
+<li><b>Vinot sahaukset:</b> kallista terä 45° niin, että se kulkee kolmion alle. Sahaa viivan ulkopuolelta. Kolmion kummallekin lyhyelle sivulle tulee oma sahaus.</li>
+<li>Lyö T-mutterit ison volyymin kolmioihin sisäpuolelta ennen liimausta.</li>
+<li>Aseta kolmiot vierekkäin ulkopinta ylöspäin ja teippaa saumat. Käännä nippu, levitä puuliima viisteisiin ja taita pyramidiksi. Teippaa viimeinen sauma ja tarkista, että pohja on suora.</li>
+<li>Iso volyymi: esiporaa Ø3 ja ruuvaa joka saumaan kaksi 4×40-ruuvia noin 9 mm reunasta.</li>
+<li>Anna liiman kuivua. Aseta volyymi hukkapalan päälle ja poraa ruuvinreiät Ø5 <b>suoraan alaspäin</b>, eli kohtisuoraan seinää vasten. Tee pintaan ensin pieni kuoppa, ettei terä luista.</li>
+<li>Pyöristä kärki ja reunat noin 5 mm säteellä, hio ja maalaa. Kitkaa saa sekoittamalla maaliin hienoa hiekkaa.</li></ol>
+<h3>Kiinnitys seinään</h3>
+<table><thead><tr><th></th><th>Iso</th><th>Pieni</th></tr></thead><tbody><tr><td>Ruuvit 5×40</td><td>9 kpl</td><td>6 kpl</td></tr><tr><td>T-mutterit M10</td><td>9 kpl</td><td>ei tarvita</td></tr><tr><td>Saumaruuvit 4×40</td><td>6 kpl</td><td>ei tarvita</td></tr><tr><td>Paino noin</td><td>2 kg</td><td>0,4 kg</td></tr></tbody></table>
+<ul style="max-width:68ch"><li style="padding:8px 0">Jos ruuvi osuu kaareen, käytä siinä 5×60-ruuvia. Sijoita iso volyymi niin, että mahdollisimman moni ruuvi osuu kaareen.</li><li style="padding:8px 0">Älä ruuvaa seinän T-mutterin kohdalle.</li><li style="padding:8px 0">Käytä volyymin otteissa niin lyhyttä pulttia, ettei se osu vastakkaiseen kolmioon.</li><li style="padding:8px 0">Kokeile pito käsin ja matalalta ennen kuin roikut volyymissa. Kiristä ruuvit uudelleen muutaman viikon jälkeen.</li></ul>
+<p class="m">Mitat on laskettu, mutta volyymejä ei ole lujuuslaskettu eikä koerakennettu.</p></section>
+</main><footer class="w"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),Q=Math.SQRT2,TH=18,GAP=7;
+// kuution kulma: kolme suorakulmaista tasakylkistä kolmiota, saumat 45°
+const VOL={iso:{n:'Iso',b:480,scr:[[-150,30],[0,30],[150,30]],nut:[[-110,60],[110,60],[0,110]]},pieni:{n:'Pieni',b:220,scr:[[-50,30],[50,30]],nut:[]}};
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nr=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);};
+for(const k in VOL){const o=VOL[k],b=o.b;o.s=b/2;o.leg=b/Q;o.h=b/Math.sqrt(6);const hi=o.h-TH*Math.sqrt(3),f=hi/o.h,rr=b/Math.sqrt(3);
+  const ring=q=>[90,210,330].map(a=>[Math.cos(a*Math.PI/180)*rr*q,Math.sin(a*Math.PI/180)*rr*q,0]);const O=ring(1),I=ring(f),P=[0,0,o.h],Pi=[0,0,hi];
+  // jokainen pala: ulkokolmio, sisäkolmio ja oma tasokoordinaatisto (u pohjaa pitkin, w kärkeen, n ulos)
+  o.F=[0,1,2].map(i=>{const A=O[i],B=O[(i+1)%3],a=I[i],c=I[(i+1)%3],u=nr(sub(B,A)),n=nr(cr(sub(B,A),sub(P,A))),w=cr(n,u),M=A.map((v,j)=>(v+B[j])/2);return {out:[A,B,P],inn:[a,c,Pi],u,n,w,M};});
+  const F=o.F[0],loc=p=>{const d=sub(p,F.M);return [dot(d,F.u),dot(d,F.w),dot(d,F.n)];};o.lo=F.out.map(loc);o.li=F.inn.map(loc);
+  o.base=90-Math.acos(F.n[2])*180/Math.PI;o.pitch=b/2+GAP;}
+window.VOL=VOL;
+const r0=v=>Math.round(v);
+$('mt').innerHTML=[['Pitkä sivu, seinää vasten',o=>o.b],['Lyhyet sivut',o=>r0(o.leg)],['Kolmion korkeus',o=>o.s],['Volyymin korkeus seinästä',o=>r0(o.h)],['Lyhyiden sivujen viiste',o=>'45°'],['Pitkän sivun viiste',o=>'35°']].map(([t,f])=>`<tr><td>${t}</td><td>${f(VOL.iso)}</td><td>${f(VOL.pieni)}</td></tr>`).join('');
+// kolmiopiirrokset
+const dimH=(x0,x1,y,t,dy=-7)=>`<path class="d" d="M${x0} ${y}H${x1}M${x0-5} ${y+5}l10-10M${x1-5} ${y+5}l10-10"/><text x="${(x0+x1)/2}" y="${y+dy}" text-anchor="middle">${t}</text>`;
+const dimV=(x,y0,y1,t,a='start')=>`<path class="d" d="M${x} ${y0}V${y1}M${x-5} ${y0+5}l10-10M${x-5} ${y1+5}l10-10"/><text x="${x+(a==='start'?9:-9)}" y="${(y0+y1)/2+5}" text-anchor="${a}">${t}</text>`;
+$('tri').innerHTML=Object.values(VOL).map(o=>{const k=440/o.b,X=x=>300+x*k,Y=y=>300-y*k,pt=L=>L.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  let g=`<polygon class="f" points="${pt(o.lo)}"/><polygon class="i" points="${pt(o.li)}"/>`;
+  g+=o.scr.map(p=>`<circle class="s" cx="${X(p[0])}" cy="${Y(p[1])}" r="5"/>`).join('')+o.nut.map(p=>`<circle class="h" cx="${X(p[0])}" cy="${Y(p[1])}" r="8"/>`).join('');
+  g+=dimH(X(-o.s),X(o.s),392,o.b,20)+dimV(556,Y(o.s),Y(0),o.s);
+  g+=`<path class="g" d="M300 ${Y(o.s)}H560M${X(o.s)} 300H560M${X(-o.s)} 300V396M${X(o.s)} 300V396"/><text x="${X(-o.s/2)-14}" y="${Y(o.s/2)-8}" text-anchor="end">${r0(o.leg)}</text><text x="300" y="${Y(o.s)-10}" text-anchor="middle">90°</text>`;
+  // reikien mitat: vaakamitat keskiviivasta, pystymitat pitkästä sivusta
+  const xs=[...new Set([...o.scr,...o.nut].map(p=>Math.abs(p[0])))].filter(v=>v).sort((a,b)=>a-b);
+  xs.forEach((v,i)=>{const y=326+i*24;g+=`<path class="d" d="M300 ${y}H${X(v)}M295 ${y+5}l10-10M${X(v)-5} ${y+5}l10-10"/><text x="${X(v)+9}" y="${y+5}">${v}</text>`;});
+  g+=`<path class="g" d="M300 ${Y(o.s)}V${326+(xs.length-1)*24}"/>`;
+  return `<figure><figcaption>${o.n}, 3 kpl / volyymi</figcaption><svg viewBox="0 0 620 420" role="img" aria-label="${o.n} kolmio: pitkä sivu ${o.b}, lyhyet ${r0(o.leg)}, korkeus ${o.s} mm">${g}</svg><p class="m">Vaakamitat keskiviivasta. <span style="color:var(--cut)">●</span> ruuvi, 30 mm pitkästä sivusta.${o.nut.length?' ○ T-mutteri: alarivi 60 mm ja ylin 110 mm pitkästä sivusta.':''}</p></figure>`;}).join('');
+const sec=(t,a,cap)=>{const T=90,d=T*Math.tan(a*Math.PI/180),x=420;return `<figure><figcaption>${t}</figcaption><svg viewBox="0 0 620 190" role="img" aria-label="${t}, terän kallistus ${a} astetta"><polygon class="f" points="90,50 ${x},50 ${x-d},${50+T} 90,${50+T}"/><path class="g" d="M${x} 50V${50+T+20}"/><path class="d" d="M${x} ${50+62}A62 62 0 0 1 ${x-62*Math.sin(a*Math.PI/180)} ${50+62*Math.cos(a*Math.PI/180)}"/><text x="${x+12}" y="118">terä ${a}°</text><text x="100" y="40">ulkopinta</text><text x="100" y="${50+T+22}">takapinta</text>${dimV(60,50,50+T,'18','end')}</svg><p class="m">${cap}</p></figure>`;};
+$('bev').innerHTML=sec('Lyhyet sivut',45,'Kaksi 45° viistettä vastakkain tekee suorakulmaisen sauman.')+sec('Pitkä sivu',35,'Tarkka arvo 35,3°. Tämä reuna tulee tasaisesti seinää vasten.');
+// kaistat
+const strip=(o,n)=>Array.from({length:n},(_,i)=>{const x=i*o.pitch,up=i%2===0;return up?[[x,o.s],[x+o.b,o.s],[x+o.s,0]]:[[x,0],[x+o.b,0],[x+o.s,o.s]];});
+const slen=(o,n)=>o.b+(n-1)*o.pitch;
+const sSvg=(o,n,note)=>{const L=slen(o,n),k=900/L,P=strip(o,n);return `<figure style="margin-top:20px"><figcaption>${o.n}: kaista ${o.s} × ${L} mm, ${n} kolmiota</figcaption><svg style="max-width:none" viewBox="0 0 1000 ${o.s*k+70}"><rect class="g" x="30" y="30" width="${L*k}" height="${o.s*k}"/>${P.map(p=>`<polygon class="f" points="${p.map(q=>(30+q[0]*k).toFixed(1)+','+(30+q[1]*k).toFixed(1)).join(' ')}"/>`).join('')}${dimH(30,30+L*k,30+o.s*k+18,L,20)}${dimV(945,30,30+o.s*k,o.s)}</svg>${note}</figure>`;};
+$('str').innerHTML=sSvg(VOL.iso,3,'<p>Alareunan merkit vasemmasta: <b>0, 480, 487, 494, 974</b>. Yläreunan merkit: <b>240, 247, 727, 734</b>.</p>')
+ +sSvg(VOL.pieni,6,'<p>Alareunan merkit: <b>0, 220, 227</b> ja yläreunan <b>110, 117, 337, 344</b>. Toista kumpikin sarja 234 mm välein. Kuvassa on kahden volyymin kaista; 18 kolmiota eli kuusi volyymia vaatii 2209 mm.</p><p class="m">Yläreunassa 110 on kärki, ja kolmion pitkä sivu on 117–337.</p>');
+// levyt
+const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],at=(P,x,y)=>P.map(p=>p.map(q=>[q[0]+x,q[1]+y])),rot=(P,x,y)=>P.map(p=>p.map(q=>[q[1]+x,q[0]+y]));
+const SH={s38:[{n:'V4',o:[[R(0,0,1120,310),'V4a',560,155],[R(1130,0,1120,310),'V4a',1690,155],[R(0,329,892,498),'V4b',446,578],[R(985,329,444,150),'444×150',1207,404],[R(985,490,400,150),'400×150',1185,565],[R(0,841,2440,150),'V4c',1220,916]],v:[...at(strip(VOL.iso,3),1448,335),...at(strip(VOL.iso,3),1448,587),...at(strip(VOL.pieni,18),10,1009)],t:['Kaksi isoa: kaistat alkavat 1448 mm levyn vasemmasta päästä.','Kuusi pientä: loppukaista, noin 215 mm leveä.']}],
+s40:[{n:'V4',o:[[R(0,0,1120,410),'V4a',560,205],[R(1130,0,1120,410),'V4a',1690,205],[R(0,429,892,498),'V4b',446,678],[R(985,429,444,150),'444×150',1207,504],[R(985,590,400,150),'400×150',1185,665],[R(1520,429,298,166),'Nurkka',1669,512],[R(1830,429,298,166),'Nurkka',1979,512],[R(0,941,2440,150),'V4c',1220,1016]],v:[...at(strip(VOL.iso,3),1430,690),...at(strip(VOL.pieni,18),10,1106)],t:['Yksi iso: kaista alkaa 1430 mm levyn vasemmasta päästä.','Kuusi pientä: loppukaista. Se on noin 115 mm leveä, joten mittaa se ennen viistämistä. Tarve on 110 mm.']},
+{n:'V3',o:[[[[0,0],[1082,0],[2285,1010],[0,1010]],'V3a iso',760,560],[[[1092,0],[2174,0],[2174,822],[2072,822]],'V3a pieni',1800,235],[R(0,1024,2240,150),'V3b',1120,1099]],v:[...rot(strip(VOL.pieni,6),2184,5),...rot(strip(VOL.pieni,6),2306,5)],t:['Neljä pientä: levyn oikea pää, kaksi 110 mm kaistaa rinnakkain.']}]};
+window.SH=SH;
+for(const id in SH)$(id).innerHTML=SH[id].map(s=>`<figure><figcaption>Levy ${s.n}</figcaption><div class="sh"><svg viewBox="0 0 2440 1220" preserveAspectRatio="none" aria-hidden="true">${s.o.map(p=>`<polygon class="o" points="${p[0].map(q=>q.join()).join(' ')}"/>`).join('')}${s.v.map(p=>`<polygon class="v" points="${p.map(q=>q.join()).join(' ')}"/>`).join('')}</svg>${s.o.map(p=>`<span class="o" style="left:${p[2]/24.4}%;top:${p[3]/12.2}%">${p[1]}</span>`).join('')}</div><ul>${s.t.map(d=>`<li style="padding:6px 0">${d}</li>`).join('')}</ul></figure>`).join('');
+// 3D
+const T=THREE,box=$('v3'),rd=new T.WebGLRenderer({antialias:true,alpha:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(rd.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,1,9000),ct=new T.OrbitControls(cam,rd.domElement);ct.enablePan=false;ct.addEventListener('change',()=>draw());
+sc.add(new T.HemisphereLight(0xffffff,0x8a7a60,.75));const dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(-500,900,1100);sc.add(dl);
+let grp=null,labs=[],kk='iso',tt='koottu';
+const face=(F)=>{const v=[...F.out,...F.inn].map(p=>new T.Vector3(...p)),tri=[[0,1,2],[3,5,4],[0,3,4],[0,4,1],[1,4,5],[1,5,2],[2,5,3],[2,3,0]],g=new T.BufferGeometry(),pos=[];tri.forEach(t=>t.forEach(i=>pos.push(v[i].x,v[i].y,v[i].z)));g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const G=new T.Group();G.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xe6c78d})),new T.LineSegments(new T.EdgesGeometry(g,5),new T.LineBasicMaterial({color:0x3a2c18})));return G;};
+const cyl=(p,d,r,L,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,L,18),new T.MeshLambertMaterial({color:c}));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d));m.position.set(...p);return m;};
+function build(){if(grp)sc.remove(grp);grp=new T.Group();labs.forEach(l=>l.e.remove());labs=[];const o=VOL[kk],lab=(p,t)=>{const e=document.createElement('span');e.textContent=t;box.append(e);labs.push({p:new T.Vector3(...p),e});};
+  const on=(F,q,z)=>F.M.map((v,j)=>v+F.u[j]*q[0]+F.w[j]*q[1]+F.n[j]*z);
+  const piece=F=>{const G=face(F);o.nut.forEach(q=>G.add(cyl(on(F,q,-8.8),F.n,6.5,18.6,0x2b2b2b)));o.scr.forEach(q=>{const p=on(F,q,0);G.add(cyl([p[0],p[1],p[2]-1],[0,0,1],4.6,4,0x1a9850));if(tt==='osat')G.add(cyl([p[0],p[1],p[2]+45],[0,0,1],2.4,40,0x1a9850));});return G;};
+  if(tt==='kolmio'){const F=o.F[0],G=piece(F),m=new T.Matrix4().makeBasis(new T.Vector3(...F.u),new T.Vector3(...F.w),new T.Vector3(...F.n)).setPosition(...F.M).invert();G.applyMatrix4(m);G.position.y-=o.s*.4;grp.add(G);
+    const y=-o.s*.4;lab([0,y-8,0],String(o.b));lab([o.s/2+10,y+o.s/2+10,0],String(r0(o.leg)));lab([-o.s/2-10,y+o.s/2+10,0],String(r0(o.leg)));}
+  else{const e=tt==='osat'?o.b*.22:0;o.F.forEach(F=>{const G=piece(F);G.position.set(F.n[0]*e*1.3,F.n[1]*e*1.3,F.n[2]*e+e*.5);grp.add(G);});
+    const W=o.b*(e?1.9:1.55),pl=new T.Mesh(new T.BoxGeometry(W,W,18),new T.MeshLambertMaterial({color:0xcdb17c}));pl.position.set(0,0,-9.3);grp.add(pl,new T.LineSegments(new T.EdgesGeometry(pl.geometry),new T.LineBasicMaterial({color:0x3a2c18})).translateZ(-9.3));
+    if(!e){const v=o.F[1].out;lab([0,v[0][1]-14,4],String(o.b));const a=o.F[0].out;lab([(a[0][0]+a[2][0])/2,(a[0][1]+a[2][1])/2,o.h/2+14],String(r0(o.leg)));lab([0,0,o.h+16],`korkeus ${r0(o.h)}`);}}
+  sc.add(grp);const d=o.b*(tt==='osat'?4.2:tt==='kolmio'?2.2:2.9)*Math.max(1,1.15/(box.clientWidth/box.clientHeight));$('vh').textContent=(tt==='kolmio'?'Takapinta ja viisteet. ':'')+'Pyöritä vetämällä, lähennä nipistämällä tai rullalla.';const dir=tt==='kolmio'?[.3,-.62,-.72]:[-.62,.38,.9];const n=Math.hypot(...dir);cam.position.set(...dir.map(v=>v/n*d));ct.target.set(0,0,tt==='kolmio'?0:o.h*.3);ct.minDistance=o.b;ct.maxDistance=o.b*8;ct.update();
+  document.querySelectorAll('#koko button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kk));document.querySelectorAll('#tila button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tt));draw();}
+function draw(){const w=box.clientWidth,h=box.clientHeight;rd.render(sc,cam);labs.forEach(({p,e})=>{const q=p.clone().project(cam);e.style.transform=`translate(-50%,-50%) translate(${((q.x+1)/2*w).toFixed(1)}px,${((1-q.y)/2*h).toFixed(1)}px)`;});}
+const fit=()=>{rd.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix();draw();};
+const u=new URLSearchParams(location.search);if(VOL[u.get('k')])kk=u.get('k');if(['koottu','osat','kolmio'].includes(u.get('n')))tt=u.get('n');
+$('koko').onclick=e=>{if(e.target.dataset.k){kk=e.target.dataset.k;build();}};$('tila').onclick=e=>{if(e.target.dataset.t){tt=e.target.dataset.t;build();}};
+new ResizeObserver(fit).observe(box);fit();build();
+}
+</script></body></html>
