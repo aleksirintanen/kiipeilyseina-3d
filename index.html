@@ -284,7 +284,7 @@ const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
 const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat','volyymit'];
 const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=v=>String(v).replace('.',',');
-const KICK=150,FRAME=3180,ROOMW=3250;// rungon ulkoleveys portaalissa (listojen väli 3220) ja huoneen leveys
+const KICK=150,FRAME=3236,ROOMW=3250;// rungon ulkoleveys portaalissa (takalattiapalkki 2940) ja huoneen leveys
 // volyymit hukkavanerista (volyymit.html): esimerkkisijoittelu paneeliin, vS = sijoittelun numero, 0 = ei näytetä
 let vS=0,vPos=[];
 const VK={iso:{b:480,scr:[-150,0,150],nut:[[-110,60],[110,60],[0,110]]},pieni:{b:220,scr:[-50,50],nut:[]}};
@@ -395,7 +395,7 @@ function buildWall(){
     addBox('runko','hangboard',box(hx-hbW/2,hx+hbW/2,sTF+18,sTF+58,zB-160,zB-10),0x6b4a2b);
     const brk=[GX+24,-40];
     brk.forEach(x=>{addBox('runko','tankokannake',box(x-25,x+25,sTF+18,sBar+30,zBar-25,zBar+25),COL.metal);});
-    const barL=920;
+    const barL=976;
     const bar=new T.Mesh(new T.CylinderGeometry(16,16,barL,20),new T.MeshLambertMaterial({color:0x888888}));
     bar.rotation.z=Math.PI/2;bar.position.copy(V3(GX+barL/2,sBar,zBar));bar.userData.part='leuanvetotanko';groups.runko.add(bar);pickables.push(bar);
     PO={open,zB,zBT,zBar,sBar,hbW,barL,len:W+48-GX,post:Math.round(zB-48),zPl:Math.round(zPl),bh:topH-2};}
@@ -745,7 +745,7 @@ function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl
 function buildRoom(){
   while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
   roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
-  const w1=W+83,w0=w1-ROOMW,sk=-166-gap,sR=sk+ROOM.depth,tk=Math.tan(ang*Math.PI/180),sf=sk+(Hc-ROOM.knee)/tk;
+  const w1=W+(portal&&!dual&&W<3000&&topH>0?48+(ROOMW-FRAME)/2:83),w0=w1-ROOMW,sk=-166-gap,sR=sk+ROOM.depth,tk=Math.tan(ang*Math.PI/180),sf=sk+(Hc-ROOM.knee)/tk;
   const zc=s=>Math.min(Hc,ROOM.knee+(s-sk)*tk);
   const tops=(s0,s1)=>[[s1,zc(s1)],...(sf>s0&&sf<s1?[[sf,Hc]]:[]),[s0,zc(s0)]];
   const GREY=0x9a9a9a;
@@ -838,9 +838,9 @@ function makeJoints(g){
   const line=(a,b,mx)=>{const n=Math.max(1,Math.ceil((b-a)/mx-1e-6));return Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);};
   const X=[1,0,0],Xm=[-1,0,0],S=[0,1,0],Sm=[0,-1,0],Z=[0,0,1],Zm=[0,0,-1],W1=W+48,ox0=GX+48,r30=[Math.sin(Math.PI/6),Math.cos(Math.PI/6)];
 
-  joint('lam','Yläpalkin kaksi lankkua yhteen',{at:[cx(2)+pitch/2,b0+48,zBb+73],r:[260,75,100],cam:[0.5,1,0.6],glue:1,where:'Koko 3180 mm pituudelta',
+  joint('lam','Yläpalkin kaksi lankkua yhteen',{at:[cx(2)+pitch/2,b0+48,zBb+73],r:[260,75,100],cam:[0.5,1,0.6],glue:1,where:'Koko 3236 mm pituudelta',
     do:['Levitä liima koko pinnalle ja purista lankut yhteen puristimilla.','Ruuvaa etupuolelta vuorotellen kahteen riviin, 50 ja 102 mm alareunasta, noin 250 mm välein. Vasempaan päähän kaksi päällekkäin. Pidä ruuvit pois kaarten kohdalta, koska kulmalevyt tulevat siihen taakse.','Upota kannat pinnan tasalle: topout-lauta ja taustalevy liimataan tämän päälle. Katkaise päät vasta liiman kuivuttua.']});
-  [GX+110,GX+300,GX+470,GX+710,...[0,1,2,3].flatMap(k=>[cx(k)+pitch*.3,cx(k)+pitch*.7]),W-12].forEach((x,i)=>(i?[i%2?100:48]:[48,100]).forEach(z=>f('w680',[x,sTF,zBb+z],Sm)));
+  [GX+110,GX+305,GX+500,GX+735,...[0,1,2,3].flatMap(k=>[cx(k)+pitch*.3,cx(k)+pitch*.7]),W-12].forEach((x,i)=>(i?[i%2?100:48]:[48,100]).forEach(z=>f('w680',[x,sTF,zBb+z],Sm)));
 
   joint('nurkka','Lattiakehyksen takanurkat',{at:[XL+140,-90,40],r:[185,110,60],cam:[0.6,0.7,1.1],glue:1,where:'Vasen ja oikea takanurkka',
     do:['Aseta takalattiapalkki sivulattiapalkkien väliin ja tarkista ristimitta.','Liimaa L-nurkka päälle ja ruuvaa 5×40-ankkuriruuveilla: 6 ruuvia pitkään haaraan ja 3 lyhyeen, molemmille puolille saumaa. 5×60 on liian pitkä 12 mm vaneriin. Hio filmivanerista filmi pois liimattavalta puolelta.','Tee tämä ennen kikkerin runkoa, koska ruuville ei mahdu enää vaakapalkin alta.']});
@@ -861,7 +861,7 @@ function makeJoints(g){
   [-111,-37].forEach(s=>kulma([ox0,sTF+s,48],Z,X,S,'portaalitolppa','sivulattia',K5));
 
   joint('paat','Yläpalkin päät tolppien päälle',{at:[W+15,b0+30,zBb+10],r:[130,130,150],cam:[-0.9,-1,0.5],where:'Molemmat päät takapuolelta',
-    do:['Nosta palkki tolppien päälle. Tolpan ja palkin ulkokyljet ja etupinnat tasan. Palkki tukeutuu kumpaankin tolppaan 96 mm matkalta.','Ruuvaa palkin takapinnasta vinosti alas tolpan päähän: alku 60 mm palkin alapinnan yläpuolelta, 30° pystystä. Oikealle kaksi ruuvia, vasemmalle yksi. Esiporaa Ø4.','Ulkokylkiin ei tule rautoja, koska jalkalistaan jää vain 20 mm. Vinotuki ja taustalevy lukitsevat vasemman pään, reunakaari oikean.']});
+    do:['Nosta palkki tolppien päälle. Tolpan ja palkin ulkokyljet ja etupinnat tasan. Palkki tukeutuu kumpaankin tolppaan 96 mm matkalta.','Ruuvaa palkin takapinnasta vinosti alas tolpan päähän: alku 60 mm palkin alapinnan yläpuolelta, 30° pystystä. Oikealle kaksi ruuvia, vasemmalle yksi. Esiporaa Ø4.','Ulkokylkiin ei tule rautoja, koska huoneen seinään jää vain vähän tilaa. Vinotuki ja taustalevy lukitsevat vasemman pään, reunakaari oikean.']});
   [[W+12,W+36],[GX+24]].forEach((v,i)=>{ins=i;v.forEach(x=>f('w6120',[x,b0,zBb+60],[0,r30[0],-r30[1]]));});
 
   joint('ylakaari','Kaari yläpalkkiin',{at:[cx(1),b0-20,zBb+60],r:[165,140,150],cam:[0.6,-1,0.55],where:'Kaikki viisi kaarta. Oikeassa reunakaaressa levy vain sisäpuolella',
@@ -887,7 +887,7 @@ function makeJoints(g){
     do:['Purista rima yläpalkin alapintaan ja etureunaan.','Kiinnitä vasen pää kahdella päällekkäisellä kulmalevyllä riman takapintaan ja portaalitolpan kylkeen.','Ruuvaa neljä vinoruuvia riman takapinnasta ylös palkkiin, noin 18° pystystä. Esiporaa Ø4.'],
     note:'Riman oikea pää ei osu reunakaareen, joten se on palkin varassa: taustalevy pitää siksi liimata ja ruuvata sekä palkkiin että rimaan.'});
   [-106,-33].forEach(z=>kulma([ox0,sTF-48,zBb+z],X,Sm,Z,'hbrima','portaalitolppa'));
-  {const a=18*Math.PI/180;[110,215,580,740].forEach(x=>f('w6120',[ox0+x,sTF-48,zBb-55],[0,Math.sin(a),Math.cos(a)]));}
+  {const a=18*Math.PI/180;[110,215,600,790].forEach(x=>f('w6120',[ox0+x,sTF-48,zBb-55],[0,Math.sin(a),Math.cos(a)]));}
 
   joint('vino','Portaalin vinotuki',{at:[ox0+270,b0+24,zBb-240],r:[330,80,340],cam:[0.25,-1,0.1],where:'Portaalitolpan ja yläpalkin nurkka',
     do:['Sovita tuki taustariman taakse, päät tiiviisti tolppaan ja palkkiin.','Alapää: 6×120 ylempään ja 6×80 alempaan reikään vaakasuoraan tolppaan. Pidempi ruuvi alemmassa tulisi tolpasta läpi.','Yläpää: kaksi 6×120 suoraan ylös palkkiin. Esiporaa Ø4.']});
