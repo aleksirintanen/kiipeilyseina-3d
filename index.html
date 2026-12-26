@@ -378,13 +378,13 @@ function buildWall(){
   addBox('lattia','etutaka',box(XL+148,W-100,-166,-18,0,48),COL.lattia);
   const xj=XL+148+2440;
   if(PT){addBox('lattia','etukaista',box(XL+148,xj,sR-150,sR,0,18),COL.paneeli);addBox('lattia','etukaista',box(xj,W-100,sR-150,sR,0,18),COL.paneeli);
-    addBox('lattia','limitys',box(xj-200,xj+200,sR-150,sR,18,36),COL.paneeli);
+    addBox('lattia','limitys',box(xj-200,xj+200,sR-150,sR,18,30),COL.paneeli);
     [[XL+148,XL+198],[W-150,W-100]].forEach(q=>addBox('lattia','kapula',box(q[0],q[1],sR-150,sR,18,48),COL.tuet));}
   addBox('lattia','sivulattia',box(XL,XL+148,-166,PT?sTF:sP,0,48),COL.lattia);
   addBox('lattia','sivulattia',box(W-100,W+48,-166,sR,0,48),COL.lattia);
   const back=[[-48,-166],[250,-166],[250,-116],[0,-116],[0,0],[-48,0]];
   const fr=[[0,sP-350],[0,sP],[350,sP],[350,sP-148],[100,sP-350]];
-  [back.map(p=>[p[0]+XL+48,p[1]]),back.map(p=>[mx(p[0]),p[1]])].forEach(P=>add('lattia','nurkka','z',P,48,66,COL.paneeli));
+  [back.map(p=>[p[0]+XL+48,p[1]]),back.map(p=>[mx(p[0]),p[1]])].forEach(P=>add('lattia','nurkka','z',P,48,60,COL.paneeli));
   // portaali: uusi tolppa huoneen seinän viereen, yläpalkki sen ja seinän vasemman tolpan välille, taustalevy, hangboard ja leuanvetotanko
   let PO=null;
   if(PT){const zB=zBb,zBT=zT,ox0=GX+48,ox1=0,open=ox1-ox0,zPl=zB-350,hbW=Math.min(600,open-100),hx=(ox0+ox1)/2,sBar=sTF+18+300,zBar=zB-100;
@@ -489,7 +489,7 @@ function buildWall(){
    {id:'pultti',n:'Pultti, reunakaari tolppaan',q:PT?'1':'4',m:(PT?'M10×120':'M12×130')+', aluslevyt ja lukkomutteri',mat:'kuumasinkitty',g:'runko'},
    {id:'sivulattia',n:PO?'Sivulattiapalkki lappeellaan: oikealla tolpan ja reunakaaren alla, vasemmalla portaalitolpan alla':'Sivulattiapalkki lappeellaan, tolpan ja reunakaaren alla',q:'2',m:PO?`48×148×${Math.round(sTF+166)}`:`48×148×${D}`,mat:'C24',g:'lattia'},
    {id:'etutaka',n:`Takalattiapalkki lappeellaan kikkerin alla, sivupalkkien välissä${PO?', jatkuu portaalitolpalle asti':''}. Etupalkkia ei tarvita: paneeli pitää rungon suorana. Kokoamisen ajaksi väliaikainen rima tolppien jalkojen väliin`,q:'1',m:`48×148×${W-100-XL-148}`,mat:'C24',g:'lattia'},
-   ...(PO?[{id:'etukaista',n:'Sidekaista lattiatasossa portaalitolpan jalasta oikeaan sivupalkkiin (portaalin aukossa ei ole vaneria jäykistämässä). Kaksi palaa, päät kapuloilla sivupalkkien kylkiin. Jää patjojen alle, 18 mm korkea',q:'2',m:`18×150×2440 ja ${W-100-XL-148-2440}`,mat:'vaneri',g:'lattia'},{id:'limitys',n:'Sidekaistan jatkoksen limityspala',q:'1',m:'18×150×400',mat:'vaneri',g:'lattia'},{id:'kapula',n:'Sidekaistan pään kapula sivulattiapalkin kylkeen',q:'2',m:'30×50×150',mat:'C24, hukkapalasta',g:'lattia'}]:[]),
+   ...(PO?[{id:'etukaista',n:'Sidekaista lattiatasossa portaalitolpan jalasta oikeaan sivupalkkiin (portaalin aukossa ei ole vaneria jäykistämässä). Kaksi palaa, päät kapuloilla sivupalkkien kylkiin. Jää patjojen alle, 18 mm korkea',q:'2',m:`18×150×2440 ja ${W-100-XL-148-2440}`,mat:'vaneri',g:'lattia'},{id:'limitys',n:'Sidekaistan jatkoksen limityspala',q:'1',m:'12×150×400',mat:'vaneri 12 mm',g:'lattia'},{id:'kapula',n:'Sidekaistan pään kapula sivulattiapalkin kylkeen',q:'2',m:'30×50×150',mat:'C24, hukkapalasta',g:'lattia'}]:[]),
    ...(PO?[
      {id:'portaalitolppa',n:'Portaalitolppa huoneen vasemman seinän vieressä, seisoo sivulattiapalkin päällä, kiinni kulmaraudoilla',q:'1',m:`48×148×${PO.post}`,mat:'C24',g:'runko'},
      {id:'portaalipalkki',n:'Yhtenäinen yläpalkki topout-laudan takana portaalitolpalta oikealle tolpalle, päät tolppien päällä. Kaaret kiinnittyvät sen takapintaan. 2 lautaa liimattuna ja ruuvattuna',q:'1 (2 lautaa)',m:`96×${PO.bh}×${Math.round(PO.len)}`,mat:'C24',g:'runko'},
@@ -499,7 +499,7 @@ function buildWall(){
      {id:'hangboard',n:`Hangboard taustalevyn keskelle, otteet n. ${(Math.round((PO.zB-150)/10)/100).toFixed(2).replace('.',',')}–${(Math.round((PO.zB)/10)/100).toFixed(2).replace('.',',')} m korkeudella. Pultit läpi taustalevyn taustarimaan`,q:'1',m:`enintään ${PO.hbW} leveä`,mat:'valmis tuote',g:'runko'},
      {id:'tankokannake',n:'Leuanvetotangon kannake 300 mm ulos: vasen portaalitolppaan, oikea taustarimaan, ruuvataan taustalevyn läpi. Avoin koukku: tanko nostetaan pois hangboard-treenin ajaksi, koska se on hangboardin edessä',q:'2',m:'teräs, vasen 4 × kansiruuvi 8×100, oikea 4 × pultti M8×90',mat:'teräs',g:'runko'},
      {id:'leuanvetotanko',n:`Leuanvetotanko, korkeus ${Math.round(PO.zBar)} mm`,q:'1',m:`Ø32 teräsputki, ${Math.round(PO.barL)}`,mat:'teräs',g:'runko'}]:[]),
-   {id:'nurkka',n:'Nurkkalevy lattiakehyksen takanurkkiin',q:'2',m:'18×298×166, L-muoto',mat:'vaneri tai OSB',g:'lattia'},
+   {id:'nurkka',n:'Nurkkalevy lattiakehyksen takanurkkiin',q:'2',m:'12×298×166, L-muoto',mat:'vaneri 12 mm',g:'lattia'},
    {id:'vaakapalkki',n:'Kikkerin vaakapalkki',q:'1',m:`48×148×${W}`,mat:'C24',g:'kikkeri'},
    {id:'pystytuki',n:'Kikkerin pystytuki',q:String(NR),m:`48×98×${KICK-96}`,mat:'C24',g:'kikkeri'},
    {id:'nurjahdus',n:'Nurjahdustuki kaarten välissä vanerin saumassa',q:String((NR-1)*rows.length-(hatch?2:0)),m:`48×98×${Math.round(pitch-48)}`,mat:'C24',g:'tuet'},
@@ -624,7 +624,7 @@ function buildDual(){
   addBox('lattia','sivulattia',box(W-100,W+48,-166,sP,0,48),COL.lattia);
   addBox('lattia','kikkerilattiaL',box(100,WS,s2-166,s2-18,0,48),COL.lattia);
   const mx=x=>W-x,back=[[-48,-166],[250,-166],[250,-116],[0,-116],[0,0],[-48,0]],fr=[[0,sP-350],[0,sP],[350,sP],[350,sP-148],[100,sP-350]];
-  [back,back.map(p=>[mx(p[0]),p[1]])].forEach(Q=>add('lattia','nurkka','z',Q,48,66,COL.paneeli));
+  [back,back.map(p=>[mx(p[0]),p[1]])].forEach(Q=>add('lattia','nurkka','z',Q,48,60,COL.paneeli));
   // tolpat päissä
   const post=R=>[[sP-148,48],[sP,48],[sP,zB],[sP-148,zB]];
   add('runko','tolppa','x',post(S),-48,0,COL.runko);
@@ -701,7 +701,7 @@ function buildDual(){
    {id:'sivulattia',n:'Sivulattiapalkki lappeellaan, tolpan ja reunakaaren alla',q:'2',m:`48×148×${D}`,mat:'C24',g:'lattia'},
    {id:'etutaka',n:'Takalattiapalkki lappeellaan pääprofiilin kikkerin alla, koko leveys. Etupalkkia ei tarvita: paneeli pitää rungon suorana. Kokoamisen ajaksi väliaikainen rima tolppien jalkojen väliin',q:'1',m:`48×148×${W-200}`,mat:'C24',g:'lattia'},
    {id:'kikkerilattiaL',n:'Loivan profiilin kikkerin lattiapalkki',q:'1',m:`48×148×${WS-100}`,mat:'C24',g:'lattia'},
-   {id:'nurkka',n:'Nurkkalevy lattiakehyksen takanurkkiin',q:'2',m:'18×298×166, L-muoto',mat:'vaneri tai OSB',g:'lattia'},
+   {id:'nurkka',n:'Nurkkalevy lattiakehyksen takanurkkiin',q:'2',m:'12×298×166, L-muoto',mat:'vaneri 12 mm',g:'lattia'},
    {id:'ankkuri',n:'Kaatumisvarmistus: takalattiapalkki kiinni polvimuurin alajuoksuun tai lattiaan. Lattiakehyksen alle kitkamatto',q:'2',m:'kulmarauta n. 90×90, ruuvit 5×60',mat:'kuumasinkitty',g:'lattia'},
    {id:'vaakapalkkiP',n:'Pääprofiilin kikkerin vaakapalkki',q:'1',m:`48×148×${WM}`,mat:'C24',g:'kikkeri'},
    {id:'vaakapalkkiL',n:'Loivan profiilin kikkerin vaakapalkki',q:'1',m:`48×148×${WS}`,mat:'C24',g:'kikkeri'},
@@ -806,7 +806,7 @@ groups.patja.children.forEach(o=>{o.material.transparent=true;o.material.opacity
 // koordinaatit [x, syvyys s, korkeus z]; kiinnike: p = kannan paikka pinnassa, d = suunta puuhun, L = pituus
 const FT={
  a540:{n:'Ankkuriruuvi 5×40',L:40,r:2.5,h:4.5,c:0x1f77d0},
- w430:{n:'Levyruuvi 4×30',L:30,r:2,h:4,c:0x00a3a3},
+ w425:{n:'Puuruuvi 4×25',L:25,r:2,h:4,c:0x00a3a3},
  w560:{n:'Puuruuvi 5×60',L:60,r:2.5,h:5,c:0x1a9850},
  w680:{n:'Puurakenneruuvi 6×80',L:80,r:3,h:6,c:0xe07b00},
  w6100:{n:'Puuruuvi 6×100',L:100,r:3,h:6,c:0x8a6d00},
@@ -843,8 +843,8 @@ function makeJoints(g){
   [GX+110,GX+300,GX+470,GX+710,...[0,1,2,3].flatMap(k=>[cx(k)+pitch*.3,cx(k)+pitch*.7]),W-12].forEach((x,i)=>(i?[i%2?100:48]:[48,100]).forEach(z=>f('w680',[x,sTF,zBb+z],Sm)));
 
   joint('nurkka','Lattiakehyksen takanurkat',{at:[XL+140,-90,40],r:[185,110,60],cam:[0.6,0.7,1.1],glue:1,where:'Vasen ja oikea takanurkka',
-    do:['Aseta takalattiapalkki sivulattiapalkkien väliin ja tarkista ristimitta.','Liimaa L-nurkka päälle ja ruuvaa: 6 ruuvia pitkään haaraan ja 3 lyhyeen, molemmille puolille saumaa.','Tee tämä ennen kikkerin runkoa, koska ruuville ei mahdu enää vaakapalkin alta.']});
-  [x=>XL+x,x=>W1-x].forEach((m,i)=>{ins=i;[25,75,120,180,225,270].forEach(x=>f('w560',[m(x),-141,66],Zm));[-92,-56,-20].forEach(s=>f('w560',[m(24),s,66],Zm));});
+    do:['Aseta takalattiapalkki sivulattiapalkkien väliin ja tarkista ristimitta.','Liimaa L-nurkka päälle ja ruuvaa 5×40-ankkuriruuveilla: 6 ruuvia pitkään haaraan ja 3 lyhyeen, molemmille puolille saumaa. 5×60 on liian pitkä 12 mm vaneriin. Hio filmivanerista filmi pois liimattavalta puolelta.','Tee tämä ennen kikkerin runkoa, koska ruuville ei mahdu enää vaakapalkin alta.']});
+  [x=>XL+x,x=>W1-x].forEach((m,i)=>{ins=i;[25,75,120,180,225,270].forEach(x=>f('a540',[m(x),-141,60],Zm));[-92,-56,-20].forEach(s=>f('a540',[m(24),s,60],Zm));});
 
   joint('kikk','Kikkerin runko lattiakehykseen',{at:[cx(1),-85,80],r:[150,120,110],cam:[0.7,-0.9,0.7],where:'Jokaisen pystytuen kohta',
     do:['Aseta pystytuet lattiapalkin päälle samaan jakoon kuin kaaret ja vaakapalkki niiden päälle.','Esiporaa Ø4 ja ruuvaa kaksi ruuvia ylhäältä vaakapalkin ja pystytuen läpi lattiapalkkiin. Upota kannat, koska kaari tulee niiden päälle.']});
@@ -904,8 +904,8 @@ function makeJoints(g){
   [[XL+148,1],[W-100,-1]].forEach(([x,q],i)=>{ins=i;g.kap.forEach(s=>f('w6120',[x+50*q,sR+s,33],[-q,0,0]));[[14,-130],[36,-75],[14,-38],[36,-15]].forEach(([a,s])=>f('a540',[x+a*q,sR+s,4],Z));});
 
   joint('jatko','Sidekaistan jatkos',{at:[g.xj,sR-75,20],r:[230,110,45],cam:[-0.3,0.8,1],glue:1,where:'Kaistan pitkän ja lyhyen palan sauma',
-    do:['Aseta palat puskuun ja liimaa 400×150 mm limityspala sauman päälle.','Ruuvaa kuusi ruuvia sauman kummallekin puolelle. Enintään 30 mm ruuvi, jotta kärki ei tule läpi.']});
-  [-180,-105,-30,30,105,180].forEach(x=>[-120,-30].forEach(s=>f('w430',[g.xj+x,sR+s,36],Zm)));
+    do:['Aseta palat puskuun ja liimaa 400×150 mm limityspala sauman päälle.','Ruuvaa kuusi ruuvia sauman kummallekin puolelle. Enintään 25 mm ruuvi, jotta kärki ei tule läpi.','Hio filmivanerista filmi pois liimattavalta puolelta, koska liima ei tartu filmiin.']});
+  [-180,-105,-30,30,105,180].forEach(x=>[-120,-30].forEach(s=>f('w425',[g.xj+x,sR+s,30],Zm)));
 
   joint('tmut','T-mutterit',{at:[(cx(0)+cx(1))/2,F(300)[0],F(300)[1]],r:[165,120,120],cam:[0.6,-1,0.5],where:'Paneeli, kikkeri, topout-lauta ja oikea pääty',
     do:['Poraa reiät etupuolelta mutterin holkin mukaan, yleensä Ø12. Tee tämä ennen levyjen kiinnitystä.','Lyö tai vedä mutterit takapuolelta pohjaan.','Topout-laudan 12 mutterin takana on yläpalkki: poraa palkin etupintaan jokaisen kohdalle Ø28 upotus 3 mm laipalle ja Ø12 reikä 40 mm syvyyteen pultin kärjelle ennen liimausta.']});
@@ -1091,7 +1091,7 @@ function analyse(mesh){
     if(!fr||la*lb<fr.A-1)fr={A:la*lb,e,n,la,lb};});
   const area=Math.abs(P.reduce((c,p,i)=>{const q=P[(i+1)%P.length];return c+p[0]*q[1]-q[0]*p[1];},0))/2;
   const rect=area>fr.A*0.9995,shortD=Math.min(fr.la,fr.lb),bevel=!rect&&shortD<=48.5&&t>shortD+1;
-  const ply=Math.abs(Math.min(t,shortD)-18)<0.6;
+  const ply=[12,18].some(q=>Math.abs(Math.min(t,shortD)-q)<0.6);
   let X,Y,mode;
   if(rect||bevel){mode=rect?'rect':'bevel';
     const ax=[{v:dir(fr.e),l:fr.la},{v:dir(fr.n),l:fr.lb},{v:bw.clone(),l:t}].sort((a,b)=>a.l-b.l);
