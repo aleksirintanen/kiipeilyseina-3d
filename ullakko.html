@@ -204,10 +204,10 @@ document.getElementById('load').remove();
 const camera=new T.PerspectiveCamera(35,1,10,60000);
 const controls=new T.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.495;controls.minDistance=800;controls.maxDistance=16000;
-scene.add(new T.HemisphereLight(0xffffff,0x8a7f70,0.75));
-const sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(2500,5000,4000);scene.add(sun);
+scene.add(new T.HemisphereLight(0xffffff,0x8a7f70,0.62));
+const sun=new T.DirectionalLight(0xffffff,0.2);sun.position.set(2500,5000,4000);scene.add(sun);
 const fill=new T.DirectionalLight(0xffffff,0.25);fill.position.set(-3000,1500,-2000);scene.add(fill);
-const front=new T.DirectionalLight(0xffffff,0.55);front.position.set(1500,-400,6000);scene.add(front);
+const front=new T.DirectionalLight(0xffffff,0.5);front.position.set(1500,-400,6000);scene.add(front);
 const grid=new T.GridHelper(6000,30,0x888888,0x888888);grid.material.opacity=0.25;grid.material.transparent=true;grid.position.set(1220,0,900);scene.add(grid);
 
 const groups={};LAYERS.forEach(l=>{groups[l.g]=new T.Group();groups[l.g].visible=l.on;scene.add(groups[l.g]);});
