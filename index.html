@@ -125,6 +125,11 @@ tr:last-child td{border-bottom:0}
       <p style="margin:8px 0 0"><a href="https://aleksirintanen.github.io/kiipeilyseina-3d/volyymit.html">Sahauspiirrokset ja kasaus</a></p>
     </div>
     <div class="box">
+      <h2>Vanerin maalaus</h2>
+      <div class="seg" id="paints" style="flex-direction:column" role="group" aria-label="Vanerin maalaus"><button data-m="0" aria-pressed="true">Koivu</button><button data-m="1" aria-pressed="false">Harmaa, nousee oikealle</button><button data-m="2" aria-pressed="false">Harmaa, nousee vasemmalle</button></div>
+      <p class="note" id="paintnote" role="status"></p>
+    </div>
+    <div class="box">
       <h2>Seinän kulma</h2>
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
         <button data-a="35" aria-pressed="true">35°</button><button data-a="38" aria-pressed="false">38°</button><button data-a="40" aria-pressed="false">40°</button><button data-a="45" aria-pressed="false">45°</button>
@@ -222,6 +227,7 @@ const LAYERS=[
  {g:'tmutterit',n:'T-mutterit',c:'#333333',on:true},
  {g:'liitokset',n:'Liitosten kiinnikkeet',c:'#c8102e',on:false},
  {g:'volyymit',n:'Volyymit',c:'#2f7f83',on:false},
+ {g:'maali',n:'Maalaus',c:'#383e42',on:false},
  {g:'renkaat',n:'Voimistelurenkaat (esimerkki)',c:'#d8ae6c',on:false},
  {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
  {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true},
@@ -232,7 +238,7 @@ const EXTRA={
  patja:{n:'Ocun Incubator 210 × 100 cm',m:'Kaksi patjaa poikittain peräkkäin kikkeristä alkaen, keskellä paneelin alla. Pinta noin 100 mm, kikkeri 150 mm.',q:'2',mat:'yhteensä 2,1 × 2,0 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'||l.g==='volyymit'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
+document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'||l.g==='volyymit'||l.g==='maali'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
 
 const stage=document.getElementById('stage');
 if(!window.THREE||!THREE.OrbitControls){document.getElementById('load').textContent='3D-kirjasto ei latautunut. Lataa sivu uudelleen.';}
@@ -284,11 +290,28 @@ const CFG={35:{L:2650,h:98,gap:1000},38:{L:2750,h:148,gap:950},40:{L:2850,h:148,
 let deg=35,lev=3,topH=0,GEO=null,nuts=null,sel=null;
 const labels=[];
 function lab(p,txt){const el=document.createElement('div');el.className='dim';el.textContent=txt;stage.appendChild(el);labels.push({p,el});}
-const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat','volyymit','renkaat'];
+const WALLG=['paneeli','kaaret','runko','kikkeri','tuet','lattia','tmutterit','mitat','volyymit','renkaat','maali'];
 const up50=v=>Math.ceil(v/50)*50,up10=v=>Math.ceil(v/10)*10,fi=v=>String(v).replace('.',',');
 const KICK=150,FRAME=3236,ROOMW=3250;// rungon ulkoleveys portaalissa (takalattiapalkki 2940) ja huoneen leveys
 // volyymit hukkavanerista (volyymit.html): esimerkkisijoittelu paneeliin, vS = sijoittelun numero, 0 = ei näytetä
 let vS=0,vPos=[];
+// maalaus: 0 = koivu, 1 = vino hiilenharmaa jako nousee oikealle, 2 = vasemmalle. Linja 600 -> 2000 mm paneelin alareunasta
+let mP=0;
+function paintState(){const G=groups.maali,xr=document.getElementById('xray').checked;G.visible=mP>0&&!dual&&!jOn;
+  G.children.forEach(o=>{const m=o.material;if(!o.isMesh)return;m.transparent=xr;m.opacity=xr?0.35:1;m.depthWrite=!xr;m.needsUpdate=true;});
+  document.querySelectorAll('#paints button').forEach(b=>{b.disabled=dual;b.setAttribute('aria-pressed',String(+b.dataset.m===(dual?0:mP)));});
+  const o=mP===2?['oikeassa','vasemmassa','oikealta']:['vasemmassa','oikeassa','vasemmalta'],n=document.getElementById('paintnote');
+  n.textContent=dual?'Maalaus näkyy vain yhden profiilin seinässä.':mP?`Hiilenharmaa linjan alapuolella ja kikkerissä. Linja alkaa ${o[0]} reunassa 600 mm ja päättyy ${o[1]} reunassa 2000 mm paneelin alareunasta pintaa pitkin.${W===2240?` Levyjen saumassa se on 992 mm ${o[2]}.`:''} `:'Kokeile, miltä kaksivärinen seinä näyttää. ';
+  if(mP&&!dual&&(deg===38||deg===40)&&W===2240){const a=document.createElement('a');a.href=`https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-${deg}.html#maalaus`;a.textContent='Maalausohje';n.append(a);}}
+function addPaint({SN,CS}){
+  if(!mP)return;const mat=new T.MeshLambertMaterial({color:0x383e42,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),up=new T.Vector3(0,CS,SN),out=new T.Vector3(0,-SN,CS),mir=x=>mP===2?W-x:x;
+  const P3=(x,d,h)=>new T.Vector3(x,KICK,0).addScaledVector(up,d).addScaledVector(out,h),K3=(x,z,h)=>new T.Vector3(x,z,h);
+  const face=(pts,f)=>{const g=new T.ShapeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])))),a=g.attributes.position;for(let i=0;i<a.count;i++){const v=f(a.getX(i),a.getY(i),.8);a.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();groups.maali.add(new T.Mesh(g,mat));};
+  face([[0,0],[W,0],[W,mP===2?600:2000],[0,mP===2?2000:600]],P3);
+  face([[100,0],[W-100,0],[W-100,48],[W,48],[W,KICK],[0,KICK],[0,48],[100,48]],K3);
+  const xs=W*(1220-600)/1400,L2=[P3(mir(xs),1220,1.1),P3(mir(W),1220,1.1),K3(1120,0,1.1),K3(1120,KICK,1.1)];
+  groups.maali.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(L2),new T.LineBasicMaterial({color:0x8d969b})));
+}
 const VK={iso:{b:480,scr:[-150,0,150],nut:[[-110,60],[110,60],[0,110]]},pieni:{b:220,scr:[-50,50],nut:[]}};
 const volCount=()=>deg===38?[2,6]:deg===40?[1,10]:[1,6];
 function addVolumes({L,SN,CS,cx,NR,COLS,DR}){
@@ -330,7 +353,7 @@ function buildWall(){
   WALLG.forEach(g=>{const G=groups[g];while(G.children.length){const o=G.children.pop();o.geometry&&o.geometry.dispose();}});
   pickables.length=0;plyMats.length=0;labels.forEach(l=>l.el.remove());labels.length=0;sel=null;
   groups.patja.children.forEach(o=>{if(o.isMesh)pickables.push(o);});
-  if(dual){JO=null;buildDual();vPos=[];{const e=document.getElementById('volon');e.disabled=true;e.checked=false;document.getElementById('volnew').disabled=true;document.getElementById('volnote').textContent='Volyymit näkyvät vain yhden profiilin seinässä.';}uiState();renderJoints();return;}
+  if(dual){JO=null;buildDual();vPos=[];paintState();{const e=document.getElementById('volon');e.disabled=true;e.checked=false;document.getElementById('volnew').disabled=true;document.getElementById('volnote').textContent='Volyymit näkyvät vain yhden profiilin seinässä.';}uiState();renderJoints();return;}
   if(portal&&W<3000&&!topH)topH=150;
   const C=CFG[deg],L=lev===2?2440:C.L,h=C.h,th=deg*Math.PI/180,SN=Math.sin(th),CS=Math.cos(th);
   const F=(d,o=0)=>[d*SN-o*CS,KICK+d*CS+o*SN];
@@ -413,6 +436,7 @@ function buildWall(){
   const COLS=[];for(let k=0;k<NR-1;k++)for(const f of[.25,.5,.75])COLS.push(cx(k)+pitch*f);
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
   // rengas- ja TRX-korvakkeet: kahden topout-mutterin paikalla, symmetrisesti keskikaaren molemmin puolin
+  addPaint({SN,CS});paintState();
   const HX=PO&&W===2240?[COLS[4],COLS[7]]:[],TC=COLS.filter(x=>!HX.includes(x)),hzR=zP+topH/2;
   const nN=COLS.length*(DR.length+1)+(topH?TC.length:0);
   const nutGeo=new T.CylinderGeometry(10,10,3,12);
@@ -1007,7 +1031,7 @@ function renderJoints(){
   setJ(jOn);
 }
 const jMarks=[];let jSaved=null;
-function setJ(on){jOn=on&&!!JO;groups.volyymit.visible=vS>0&&!jOn;const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
+function setJ(on){jOn=on&&!!JO;paintState();groups.volyymit.visible=vS>0&&!jOn;const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
   groups.liitokset.visible=jOn;const ck=g=>document.getElementById('ly-'+g),sw=(g,v)=>{ck(g).checked=v;groups[g].visible=v;};
   if(jOn&&!jSaved){jSaved={};['mitat','tmutterit','seina'].forEach(g=>{jSaved[g]=ck(g).checked;sw(g,false);});}
   if(!jOn&&jSaved){for(const g in jSaved)sw(g,jSaved[g]);jSaved=null;}
@@ -1294,7 +1318,7 @@ document.querySelectorAll('#sdegs button').forEach(b=>b.addEventListener('click'
 document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;buildWall();buildRoom();});
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
-function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(jOn?'&j=1':'');}
+function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(mP?'&m='+mP:'')+(jOn?'&j=1':'');}
 // valmis paketti, jolle on ohje-38.html tai ohje-40.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
 const PRESETS={38:'a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
 function presetState(qs){const a=new URLSearchParams(qs),on=Object.keys(PRESETS).find(n=>{const b=new URLSearchParams(PRESETS[n]);return ['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));});
@@ -1308,11 +1332,13 @@ function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){retur
   dual=num('d',0,v=>v===0||v===1)===1&&W>=3000;portal=num('p',0,v=>v===0||v===1)===1;if(dual&&!topH)topH=150;sdeg=num('sd',sdeg,v=>v===25||v===30);WSd=num('ws',WSd,v=>cl(v,800,1400));
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
   vS=num('v',vS,v=>Number.isInteger(v)&&cl(v,0,999));
+  mP=num('m',mP,v=>[0,1,2].includes(v));
   gapIn.value=gap;angIn.value=ang;hcIn.value=Hc;document.getElementById('ws').value=WSd;
   document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;}
 loadURL(location.search);
 {let last=vS||1;document.getElementById('volon').addEventListener('change',e=>{if(vS)last=vS;vS=e.target.checked?last:0;buildWall();buildRoom();});
  document.getElementById('volnew').addEventListener('click',()=>{vS=last=vS%999+1;buildWall();buildRoom();});}
+document.querySelectorAll('#paints button').forEach(b=>b.addEventListener('click',()=>{mP=+b.dataset.m;buildWall();buildRoom();}));
 document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{loadURL('?'+PRESETS[b.dataset.p]);buildWall();buildRoom();}));
 document.getElementById('copylink').addEventListener('click',async()=>{const v=document.getElementById('share').value,m=document.getElementById('linkmsg');
   try{await navigator.clipboard.writeText(v);m.textContent='Kopioitu.';}catch(e){document.getElementById('share').select();m.textContent='Kopioi valittu linkki käsin.';}});
