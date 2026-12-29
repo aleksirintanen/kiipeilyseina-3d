@@ -301,15 +301,21 @@ function paintState(){const G=groups.maali,xr=document.getElementById('xray').ch
   G.children.forEach(o=>{const m=o.material;if(!o.isMesh)return;m.transparent=xr;m.opacity=xr?0.35:1;m.depthWrite=!xr;m.needsUpdate=true;});
   document.querySelectorAll('#paints button').forEach(b=>{b.disabled=dual;b.setAttribute('aria-pressed',String(+b.dataset.m===(dual?0:mP)));});
   const o=mP===2?['oikeassa','vasemmassa','oikealta']:['vasemmassa','oikeassa','vasemmalta'],n=document.getElementById('paintnote');
-  n.textContent=dual?'Maalaus näkyy vain yhden profiilin seinässä.':mP?`Hiilenharmaa linjan alapuolella ja kikkerissä. Linja alkaa ${o[0]} reunassa 600 mm ja päättyy ${o[1]} reunassa 2000 mm paneelin alareunasta pintaa pitkin.${W===2240?` Levyjen saumassa se on 992 mm ${o[2]}.`:''} `:'Kokeile, miltä kaksivärinen seinä näyttää. ';
+  n.textContent=dual?'Maalaus näkyy vain yhden profiilin seinässä.':mP?`Hiilenharmaa linjan alapuolella ja kikkerissä. Linja alkaa ${o[0]} reunassa 600 mm ja päättyy ${o[1]} reunassa 2000 mm paneelin alareunasta pintaa pitkin.${W===2240?` Levyjen saumassa se on 992 mm ${o[2]}.`:''} Linja jatkuu kulman yli päätyseinään ja laskee siinä eteenpäin. `:'Kokeile, miltä kaksivärinen seinä näyttää. ';
   if(mP&&!dual&&(deg===38||deg===40)&&W===2240){const a=document.createElement('a');a.href=`https://aleksirintanen.github.io/kiipeilyseina-3d/ohje-${deg}.html#maalaus`;a.textContent='Maalausohje';n.append(a);}}
-function addPaint({SN,CS}){
+function addPaint({SN,CS,sP}){
   if(!mP)return;const mat=new T.MeshLambertMaterial({color:0x383e42,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),up=new T.Vector3(0,CS,SN),out=new T.Vector3(0,-SN,CS),mir=x=>mP===2?W-x:x;
   const P3=(x,d,h)=>new T.Vector3(x,KICK,0).addScaledVector(up,d).addScaledVector(out,h),K3=(x,z,h)=>new T.Vector3(x,z,h);
   const face=(pts,f)=>{const g=new T.ShapeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])))),a=g.attributes.position;for(let i=0;i<a.count;i++){const v=f(a.getX(i),a.getY(i),.8);a.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();groups.maali.add(new T.Mesh(g,mat));};
   face([[0,0],[W,0],[W,mP===2?600:2000],[0,mP===2?2000:600]],P3);
   face([[100,0],[W-100,0],[W-100,48],[W,48],[W,KICK],[0,KICK],[0,48],[100,48]],K3);
   const xs=W*(1220-600)/1400,L2=[P3(mir(xs),1220,1.1),P3(mir(W),1220,1.1),K3(1120,0,1.1),K3(1120,KICK,1.1)];
+  // linja jatkuu kulman yli päätyihin ja laskee eteenpäin samalla kaltevuudella
+  const k=1400/W,s1=Math.round(Math.max(sP-1010,sP/3)),side=(x,o)=>{const dc=600+k*mir(x),sc=dc*SN,zc=KICK+dc*CS,zf=zc-k*(sP-sc),sb=sc+(zc-48)/k;
+    face([[0,48],...(zf>48?[[sP,48],[sP,zf]]:[[sb,48]]),[sc,zc],[0,KICK]],(s,z,h)=>new T.Vector3(x+o*h,z,s));
+    if(o>0){const g=groups.maali.children.at(-1).geometry,I=[...g.index.array];for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]];g.setIndex(I);g.computeVertexNormals();}
+    L2.push(new T.Vector3(x+o*1.1,48,s1),new T.Vector3(x+o*1.1,s1<sc?KICK+s1*CS/SN:zc-k*(s1-sc),s1));};
+  side(W-18,-1);if(leftEnd)side(18,1);
   groups.maali.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(L2),new T.LineBasicMaterial({color:0x8d969b})));
 }
 const VK={iso:{b:480,scr:[-150,0,150],nut:[[-110,60],[110,60],[0,110]]},pieni:{b:220,scr:[-50,50],nut:[]}};
@@ -436,7 +442,7 @@ function buildWall(){
   const COLS=[];for(let k=0;k<NR-1;k++)for(const f of[.25,.5,.75])COLS.push(cx(k)+pitch*f);
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
   // rengas- ja TRX-korvakkeet: kahden topout-mutterin paikalla, symmetrisesti keskikaaren molemmin puolin
-  addPaint({SN,CS});paintState();
+  addPaint({SN,CS,sP});paintState();
   const HX=PO&&W===2240?[COLS[4],COLS[7]]:[],TC=COLS.filter(x=>!HX.includes(x)),hzR=zP+topH/2;
   const nN=COLS.length*(DR.length+1)+(topH?TC.length:0);
   const nutGeo=new T.CylinderGeometry(10,10,3,12);
