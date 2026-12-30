@@ -131,9 +131,10 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="box" id="hybox">
       <h2>Hylly seinän taakse</h2>
-      <label><input type="checkbox" id="hyon"> Näytä hylly polvimuuria vasten</label>
+      <div class="seg" id="hys" style="flex-direction:column" role="group" aria-label="Hyllyn paikka"><button data-y="0" aria-pressed="true">Ei hyllyä</button><button data-y="2" aria-pressed="false">Kaarten väliin, vanerin taakse</button><button data-y="1" aria-pressed="false">Polvimuuria vasten</button></div>
       <p class="note" id="hynote" role="status"></p>
       <div id="hyinfo" hidden></div>
+      <div id="hyinfo2" hidden></div>
     </div>
     <div class="box">
       <h2>Seinän kulma</h2>
@@ -241,6 +242,9 @@ const LAYERS=[
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
+ valihylly:{n:'Välihylly',m:'',q:'12',mat:'vaneri 12 mm'},
+ valireuna:{n:'Välihyllyn reunarima',m:'',q:'12',mat:'Rima 20×45'},
+ valikannake:{n:'Välihyllyn kannake',m:'20×45×140 mm. Vaakasuorassa kaaren kyljessä, kaksi 5×60-ruuvia.',q:'24',mat:'Rima 20×45'},
  hyllykylki:{n:'Hyllyn kylki',m:'300×732 mm, seisoo lattialla. Kannen alla, hyllyt kylkien välissä.',q:'4',mat:'vaneri 18 mm'},
  hyllykansi:{n:'Hyllyn kansi',m:'300×900 mm, kylkien päällä.',q:'2',mat:'vaneri 18 mm'},
  hyllytaso:{n:'Hyllytaso',m:'300×864 mm. Alahyllyn alapinta 95 mm ja välihyllyn alapinta 413 mm lattiasta.',q:'4',mat:'vaneri 18 mm'},
@@ -798,15 +802,30 @@ function rmesh(axis,prof,a0,a1,color,op){
 }
 function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl';el.textContent=txt;stage.appendChild(el);roomLabels.push({p:new T.Vector3(x,z,s),el});}
 // hylly takatilaan: kaksi irrallista 900 mm moduulia polvimuuria vasten, 20 mm irti seinästä (jalkalista)
-let hyOn=false;const HY={w:900,d:300,h:750,t:18,b:20,bh:95,wall:20,z2:413};
-function shelfState(){const ok=gap>=HY.wall+HY.d+300;groups.hylly.visible=hyOn&&ok&&!jOn;return ok;}
+let hyM=0;const HY={w:900,d:300,h:750,t:18,b:20,bh:95,wall:20,z2:413};
+// kaarten välihyllyt: irrotettava 12 mm hylly kannakkeiden päällä, 30 mm irti vanerista otteiden pulttien takia
+const HV={d:190,t:12,rt:20,rh:45,gap:30,cl:140,z:[500,800,1260]};
+function shelfState(){const ok=hyM===2?!dual&&!hatch&&CFG[deg].h>=148:gap>=HY.wall+HY.d+300;groups.hylly.visible=hyM>0&&ok&&!jOn;return ok;}
+function buildBays(){const th=deg*Math.PI/180,tn=Math.tan(th),cs=Math.cos(th),sat=(z,o)=>(z-KICK)*tn-o/cs,NR=W>2600?7:5,pt=(W-48)/(NR-1),{d,t,rt,rh,gap:g,cl,z:Z}=HV;
+  for(let k=0;k<NR-1;k++){const a=24+pt*k+24,e=a+pt-48;Z.forEach(z=>{const sp=sat(z,18),sb=sat(z,18+CFG[deg].h),A=(id,q,c)=>addBox('hylly',id,box(...q),c);
+    A('valihylly',[a+3,e-3,sp-g-d,sp-g,z,z+t],COL.paneeli);A('valireuna',[a+3,e-3,sp-g-d,sp-g-d+rt,z+t,z+t+rh],COL.tuet);
+    A('valikannake',[a,a+rt,sb+5,sb+5+cl,z-rh,z],COL.tuet);A('valikannake',[e-rt,e,sb+5,sb+5+cl,z-rh,z],COL.tuet);});}
+  const n=(NR-1)*Z.length,w=Math.round(pt-54),q={valihylly:n,valireuna:n,valikannake:2*n};Object.keys(q).forEach(i=>EXTRA[i].q=String(q[i]));
+  EXTRA.valihylly.m=`${d}×${w} mm. Irrotettava, 30 mm irti vanerista.`;EXTRA.valireuna.m=`20×45×${w} mm. Hyllyn päällä takareunassa, ettei tavara putoa.`;
+  document.querySelectorAll('#hyinfo2 [data-n]').forEach(c=>c.textContent=q[c.dataset.n]);document.querySelectorAll('#hyinfo2 .hw').forEach(c=>c.textContent=w);
+  document.getElementById('hys560').textContent=4*n;document.getElementById('hys425').textContent=5*n;
+  const m=(n*(w+4)+2*n*(cl+4))/1000;document.getElementById('hyrima').textContent=Math.ceil(m*1.08/2.7);document.getElementById('hyply').textContent=n>12?`noin ${fi((n*d*w/1e6*1.25).toFixed(1))} m²`:'pala 1220×1220';
+  rlab(48+pt*1.5-24,sat(Z[1],166),Z[1]+130,'Välihyllyt');return n;}
 function buildShelf(sk,w1){
   const G=groups.hylly;while(G.children.length){const o=G.children.pop(),i=pickables.indexOf(o);if(i>=0)pickables.splice(i,1);if(sel===o)sel=null;o.geometry.dispose();}
-  const ok=shelfState(),cb=document.getElementById('hyon'),note=document.getElementById('hynote'),inf=document.getElementById('hyinfo');cb.checked=hyOn;inf.hidden=!(hyOn&&ok);
+  const ok=shelfState(),note=document.getElementById('hynote');document.querySelectorAll('#hys button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.y===hyM)));
+  document.getElementById('hyinfo').hidden=!(hyM===1&&ok);document.getElementById('hyinfo2').hidden=!(hyM===2&&ok);
+  if(!hyM){note.textContent='Näkyy parhaiten Takaa-näkymässä.';return;}
+  if(hyM===2){if(!ok){note.textContent='Välihyllyt sopivat vain yhden profiilin seinään, jossa on 48×148-kaaret eikä huoltoluukkua.';return;}
+    const n=buildBays();note.textContent=`${n} irrotettavaa hyllyä kaarten välissä, korkeudet ${HV.z.join(', ')} mm lattiasta. Kevyille tavaroille.`;return;}
   if(!ok){note.textContent=`Hylly ei mahdu: rungon taakse jää ${gap} mm, ja hylly ja käytävä vievät vähintään ${HY.wall+HY.d+300} mm.`;return;}
   const {w,d,h,t,b,bh,wall,z2}=HY,s0=sk+wall,s1=s0+d,xe=w1-22;
-  note.textContent=`Kaksi 900 mm moduulia, yhteensä 1800×300×750 mm. Käytävää hyllyn ja rungon väliin jää ${gap-wall-d} mm.${hyOn?'':' Näkyy parhaiten Takaa-näkymässä.'}`;
-  if(!hyOn)return;
+  note.textContent=`Kaksi 900 mm moduulia, yhteensä 1800×300×750 mm. Käytävää hyllyn ja rungon väliin jää ${gap-wall-d} mm.`;
   for(let k=0;k<2;k++){const x0=xe-(2-k)*w,x1=x0+w,a=x0+t,e=x1-t,A=(id,q,c)=>addBox('hylly',id,box(...q),c);
     A('hyllykylki',[x0,a,s0,s1,0,h-t],COL.paneeli);A('hyllykylki',[e,x1,s0,s1,0,h-t],COL.paneeli);
     A('hyllykansi',[x0,x1,s0,s1,h-t,h],COL.paneeli);
@@ -825,8 +844,15 @@ function buildShelf(sk,w1){
   <p style="margin:12px 0 6px"><b>Kasaus, moduuli kerrallaan</b></p>
   <ol style="margin:0;padding-inline-start:1.4em"><li>Liimaa ja ruuvaa laudat hyllyjen ja kannen alle, takareunat tasan. Alahyllyyn tulee lauta myös etureunaan. Kannen lauta jää 18 mm irti kummastakin päästä.</li><li>Ruuvaa kyljet kiinni: 3 ruuvia jokaiseen hyllyn päähän ja 2 jokaiseen laudan päähän. Alahyllyn alapinta 95 mm ja välihyllyn 413 mm kyljen alareunasta.</li><li>Ruuvaa kansi kylkiin, 3 ruuvia kumpaankin.</li><li>Vie moduulit aukosta taakse yksi kerrallaan. Kiinnitä kumpikin ylimmästä takalaudasta polvimuurin koolinkeihin kahdella 6×80-ruuvilla. Laita väliin rakoa vastaava puupala.</li></ol>
   <p class="note">Hyllyväliin mahtuu 300 mm korkea laatikko. Hylly ei ole kiinni kiipeilyseinässä. Pidä kuorma noin 40 kg:ssa hyllyä kohden (arvio) ja painavimmat alimpana. Varmista ennen ruuvausta, ettei kohdalla ole sähköjohtoja.</p>`;
- document.getElementById('hyinfo').addEventListener('click',e=>{const b=e.target.closest('[data-hy]');if(b)openOsa(b.dataset.hy);});
- document.getElementById('hyon').addEventListener('change',e=>{hyOn=e.target.checked;buildRoom();if(hyOn&&groups.hylly.visible)go('takaa');});}
+ const R2=[['valihylly','Hylly 12 mm','<span class="hw"></span>×190'],['valireuna','Reunarima 20×45','<span class="hw"></span>'],['valikannake','Kannake 20×45','140']];
+ document.getElementById('hyinfo2').innerHTML=`<table style="margin-top:10px"><thead><tr><th>Osa</th><th>Kpl</th><th>Mitta mm</th></tr></thead><tbody>${R2.map(q=>`<tr><td><button class="lnk" data-hy="${q[0]}">${q[1]}</button></td><td data-n="${q[0]}"></td><td>${q[2]}</td></tr>`).join('')}</tbody></table>
+  <p style="margin:12px 0 6px"><b>Tarvikkeet</b></p>
+  <ul style="margin:0;padding-inline-start:1.2em"><li>Vaneri 12 mm, <span id="hyply"></span>. Filmivanerin jämät käyvät.</li><li>Rima 20×45, <span id="hyrima"></span> kpl 2,7 m</li><li>Puuruuvi 5×60, <span id="hys560"></span> kpl kannakkeisiin</li><li>Puuruuvi 4×25, <span id="hys425"></span> kpl</li></ul>
+  <p style="margin:12px 0 6px"><b>Kasaus</b></p>
+  <ol style="margin:0;padding-inline-start:1.4em"><li>Mittaa jokainen kaariväli ja sahaa hylly 6 mm sitä kapeammaksi.</li><li>Ruuvaa kannake vaakasuoraan kaaren kylkeen, kaksi 5×60-ruuvia 90 mm välein. Takapää 5 mm kaaren takareunasta. Esiporaa Ø3.</li><li>Ruuvaa reunarima hyllyn päälle takareunaan alhaalta päin, kolme 4×25-ruuvia.</li><li>Laske hylly kannakkeille niin, että vaneriin jää 30 mm rako. Lukitse yhdellä 4×25-ruuvilla kumpaankin kannakkeeseen.</li></ol>
+  <p class="note">Rako jättää tilan otteiden pulteille. Kun T-mutteri pitää korjata, avaa kaksi ruuvia ja nosta hylly pois. Pidä kuorma enintään noin 8 kg:ssa hyllyä kohden ja 50 kg:ssa yhteensä (arvio, ei lujuuslaskettu). Otteet ja painot kuuluvat lattialle. Laita pikkutavarat laatikoihin, koska seinä tärisee kiivetessä. Hyllyt eivät ole ostoslistassa.</p>`;
+ document.getElementById('hybox').addEventListener('click',e=>{const b=e.target.closest('[data-hy]');if(b)openOsa(b.dataset.hy);});
+ document.querySelectorAll('#hys button').forEach(b=>b.addEventListener('click',()=>{hyM=+b.dataset.y;buildRoom();if(groups.hylly.visible)go('takaa');}));}
 function buildRoom(){
   while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
   roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
@@ -1366,7 +1392,7 @@ document.querySelectorAll('#sdegs button').forEach(b=>b.addEventListener('click'
 document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;buildWall();buildRoom();});
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
-function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(mP?'&m='+mP:'')+(hyOn?'&y=1':'')+(jOn?'&j=1':'');}
+function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(mP?'&m='+mP:'')+(hyM?'&y='+hyM:'')+(jOn?'&j=1':'');}
 // valmis paketti, jolle on ohje-38.html tai ohje-40.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
 const PRESETS={38:'a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
 function presetState(qs){const a=new URLSearchParams(qs),on=Object.keys(PRESETS).find(n=>{const b=new URLSearchParams(PRESETS[n]);return ['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));});
@@ -1381,10 +1407,10 @@ function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){retur
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
   vS=num('v',vS,v=>Number.isInteger(v)&&cl(v,0,999));
   mP=num('m',mP,v=>[0,1,2].includes(v));
-  hyOn=num('y',+hyOn,v=>v===0||v===1)===1;
+  hyM=num('y',hyM,v=>[0,1,2].includes(v));
   gapIn.value=gap;angIn.value=ang;hcIn.value=Hc;document.getElementById('ws').value=WSd;
   document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;}
-loadURL(location.search);if(hyOn)camera.position.set(...VIEWS.takaa);
+loadURL(location.search);if(hyM)camera.position.set(...VIEWS.takaa);
 {let last=vS||1;document.getElementById('volon').addEventListener('change',e=>{if(vS)last=vS;vS=e.target.checked?last:0;buildWall();buildRoom();});
  document.getElementById('volnew').addEventListener('click',()=>{vS=last=vS%999+1;buildWall();buildRoom();});}
 document.querySelectorAll('#paints button').forEach(b=>b.addEventListener('click',()=>{mP=+b.dataset.m;buildWall();buildRoom();}));
