@@ -129,6 +129,12 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="paints" style="flex-direction:column" role="group" aria-label="Vanerin maalaus"><button data-m="0" aria-pressed="true">Koivu</button><button data-m="1" aria-pressed="false">Harmaa, nousee oikealle</button><button data-m="2" aria-pressed="false">Harmaa, nousee vasemmalle</button></div>
       <p class="note" id="paintnote" role="status"></p>
     </div>
+    <div class="box" id="hybox">
+      <h2>Hylly seinän taakse</h2>
+      <label><input type="checkbox" id="hyon"> Näytä hylly polvimuuria vasten</label>
+      <p class="note" id="hynote" role="status"></p>
+      <div id="hyinfo" hidden></div>
+    </div>
     <div class="box">
       <h2>Seinän kulma</h2>
       <div class="seg" id="angs" role="group" aria-label="Kaltevuus pystystä">
@@ -228,17 +234,22 @@ const LAYERS=[
  {g:'liitokset',n:'Liitosten kiinnikkeet',c:'#c8102e',on:false},
  {g:'volyymit',n:'Volyymit',c:'#2f7f83',on:false},
  {g:'maali',n:'Maalaus',c:'#383e42',on:false},
+ {g:'hylly',n:'Hylly',c:'#e3c48a',on:false},
  {g:'renkaat',n:'Voimistelurenkaat (esimerkki)',c:'#d8ae6c',on:false},
  {g:'patja',n:'Kaatumapatja',c:'#3a6ea5',on:false},
  {g:'mitat',n:'Mitat ja kaltevuus',c:'#c8371e',on:true},
  {g:'seina',n:'Huone (katto, seinät, ovi, kaide)',c:'#9a9a9a',on:true}
 ];
 const EXTRA={
+ hyllykylki:{n:'Hyllyn kylki',m:'300×732 mm, seisoo lattialla. Kannen alla, hyllyt kylkien välissä.',q:'4',mat:'vaneri 18 mm'},
+ hyllykansi:{n:'Hyllyn kansi',m:'300×900 mm, kylkien päällä.',q:'2',mat:'vaneri 18 mm'},
+ hyllytaso:{n:'Hyllytaso',m:'300×864 mm. Alahyllyn alapinta 95 mm ja välihyllyn alapinta 413 mm lattiasta.',q:'4',mat:'vaneri 18 mm'},
+ hyllylauta:{n:'Hyllyn jäykistelauta',m:'20×95×864 mm. Alahyllyn alla edessä ja takana, kannen ja välihyllyn alla vain takana.',q:'8',mat:'Mitallistettu lauta'},
  rengas:{n:'Voimistelurenkaat, esimerkki',m:'Renkaat hihnoilla kahdessa korvakkeessa. TRX tulee samaan paikkaan, yhteen korvakkeeseen. Käytä seinää ja renkaita eri aikaan.',q:'2',mat:'valmis tuote'},
  patja:{n:'Ocun Incubator 210 × 100 cm',m:'Kaksi patjaa poikittain peräkkäin kikkeristä alkaen, keskellä paneelin alla. Pinta noin 100 mm, kikkeri 150 mm.',q:'2',mat:'yhteensä 2,1 × 2,0 m'}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'||l.g==='volyymit'||l.g==='maali'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
+document.getElementById('layers').innerHTML=LAYERS.map(l=>`<label${l.g==='liitokset'||l.g==='volyymit'||l.g==='maali'||l.g==='hylly'?' hidden style="display:none"':''}><input type="checkbox" id="ly-${l.g}" ${l.on?'checked':''}><i style="background:${l.c}"></i>${esc(l.n)}</label>`).join('');
 
 const stage=document.getElementById('stage');
 if(!window.THREE||!THREE.OrbitControls){document.getElementById('load').textContent='3D-kirjasto ei latautunut. Lataa sivu uudelleen.';}
@@ -786,6 +797,36 @@ function rmesh(axis,prof,a0,a1,color,op){
   return mat;
 }
 function rlab(x,s,z,txt){const el=document.createElement('div');el.className='rl';el.textContent=txt;stage.appendChild(el);roomLabels.push({p:new T.Vector3(x,z,s),el});}
+// hylly takatilaan: kaksi irrallista 900 mm moduulia polvimuuria vasten, 20 mm irti seinästä (jalkalista)
+let hyOn=false;const HY={w:900,d:300,h:750,t:18,b:20,bh:95,wall:20,z2:413};
+function shelfState(){const ok=gap>=HY.wall+HY.d+300;groups.hylly.visible=hyOn&&ok&&!jOn;return ok;}
+function buildShelf(sk,w1){
+  const G=groups.hylly;while(G.children.length){const o=G.children.pop(),i=pickables.indexOf(o);if(i>=0)pickables.splice(i,1);if(sel===o)sel=null;o.geometry.dispose();}
+  const ok=shelfState(),cb=document.getElementById('hyon'),note=document.getElementById('hynote'),inf=document.getElementById('hyinfo');cb.checked=hyOn;inf.hidden=!(hyOn&&ok);
+  if(!ok){note.textContent=`Hylly ei mahdu: rungon taakse jää ${gap} mm, ja hylly ja käytävä vievät vähintään ${HY.wall+HY.d+300} mm.`;return;}
+  const {w,d,h,t,b,bh,wall,z2}=HY,s0=sk+wall,s1=s0+d,xe=w1-22;
+  note.textContent=`Kaksi 900 mm moduulia, yhteensä 1800×300×750 mm. Käytävää hyllyn ja rungon väliin jää ${gap-wall-d} mm.${hyOn?'':' Näkyy parhaiten Takaa-näkymässä.'}`;
+  if(!hyOn)return;
+  for(let k=0;k<2;k++){const x0=xe-(2-k)*w,x1=x0+w,a=x0+t,e=x1-t,A=(id,q,c)=>addBox('hylly',id,box(...q),c);
+    A('hyllykylki',[x0,a,s0,s1,0,h-t],COL.paneeli);A('hyllykylki',[e,x1,s0,s1,0,h-t],COL.paneeli);
+    A('hyllykansi',[x0,x1,s0,s1,h-t,h],COL.paneeli);
+    A('hyllytaso',[a,e,s0,s1,bh,bh+t],COL.paneeli);A('hyllytaso',[a,e,s0,s1,z2,z2+t],COL.paneeli);
+    [[s0,0],[s1-b,0],[s0,z2-bh],[s0,h-t-bh]].forEach(([s,z])=>A('hyllylauta',[a,e,s,s+b,z,z+bh],COL.tuet));}
+  rlab(xe-w,s1,h+90,'Hylly');
+}
+{const R=[['hyllykylki','Kylki',4,'300×732'],['hyllykansi','Kansi',2,'300×900'],['hyllytaso','Hyllytaso',4,'300×864'],['hyllylauta','Jäykistelauta 20×95',8,'864']];
+ const row=(y,a)=>{let x=0;return a.map(v=>{const g=`<rect x="${x/10}" y="${y}" width="${v/10}" height="30" fill="#ead3a3" stroke="#3a2a18" stroke-width=".8"/><text x="${(x+v/2)/10}" y="${y+18.5}" text-anchor="middle" font-size="10.5" fill="#1c1814">${v}</text>`;x+=v+4;return g;}).join('');};
+ document.getElementById('hyinfo').innerHTML=`<table style="margin-top:10px"><thead><tr><th>Osa</th><th>Kpl</th><th>Mitta mm</th></tr></thead><tbody>${R.map(q=>`<tr><td><button class="lnk" data-hy="${q[0]}">${q[1]}</button></td><td>${q[2]}</td><td>${q[3]}</td></tr>`).join('')}</tbody></table>
+  <p style="margin:12px 0 6px"><b>Levyn sahaus</b></p>
+  <svg viewBox="-1 -1 246 124" style="width:100%;display:block" role="img" aria-label="Vanerilevy 1220 × 2440 mm neljänä 300 mm kaistana. Kaksi kaistaa: 900, 732 ja 732 mm. Kaksi kaistaa: 864 ja 864 mm."><rect width="244" height="122" fill="none" stroke="#8a7f70" stroke-width=".8" stroke-dasharray="4 3"/>${[[900,732,732],[900,732,732],[864,864],[864,864]].map((a,i)=>row(i*30.4,a)).join('')}</svg>
+  <p class="note">Yksi levy 1220×2440: halkaise neljäksi 300 mm kaistaksi ja katkaise kaistat kuvan mittoihin. Kaupan sahaus riittää.</p>
+  <p style="margin:12px 0 6px"><b>Tarvikkeet</b></p>
+  <ul style="margin:0;padding-inline-start:1.2em"><li>Havuvaneri 18 mm, 1220×2440, 1 levy</li><li>Mitallistettu lauta 20×95, 2 kpl 3,6 m</li><li>Puuruuvi 5×60, noin 100 kpl. Esiporaa Ø3.</li><li>Puurakenneruuvi 6×80, 4 kpl seinään</li><li>Puuliimaa</li></ul>
+  <p style="margin:12px 0 6px"><b>Kasaus, moduuli kerrallaan</b></p>
+  <ol style="margin:0;padding-inline-start:1.4em"><li>Liimaa ja ruuvaa laudat hyllyjen ja kannen alle, takareunat tasan. Alahyllyyn tulee lauta myös etureunaan. Kannen lauta jää 18 mm irti kummastakin päästä.</li><li>Ruuvaa kyljet kiinni: 3 ruuvia jokaiseen hyllyn päähän ja 2 jokaiseen laudan päähän. Alahyllyn alapinta 95 mm ja välihyllyn 413 mm kyljen alareunasta.</li><li>Ruuvaa kansi kylkiin, 3 ruuvia kumpaankin.</li><li>Vie moduulit aukosta taakse yksi kerrallaan. Kiinnitä kumpikin ylimmästä takalaudasta polvimuurin koolinkeihin kahdella 6×80-ruuvilla. Laita väliin rakoa vastaava puupala.</li></ol>
+  <p class="note">Hyllyväliin mahtuu 300 mm korkea laatikko. Hylly ei ole kiinni kiipeilyseinässä. Pidä kuorma noin 40 kg:ssa hyllyä kohden (arvio) ja painavimmat alimpana. Varmista ennen ruuvausta, ettei kohdalla ole sähköjohtoja.</p>`;
+ document.getElementById('hyinfo').addEventListener('click',e=>{const b=e.target.closest('[data-hy]');if(b)openOsa(b.dataset.hy);});
+ document.getElementById('hyon').addEventListener('change',e=>{hyOn=e.target.checked;buildRoom();if(hyOn&&groups.hylly.visible)go('takaa');});}
 function buildRoom(){
   while(room.children.length){const c=room.children.pop();c.geometry&&c.geometry.dispose();}
   roomLabels.forEach(l=>l.el.remove());roomLabels.length=0;
@@ -817,6 +858,7 @@ function buildRoom(){
   rlab(600,sR+25,1150,'Kaide');
   rlab(w1-450,hs-20,2250,'Ovi 81 cm');
   rlab(600,sR-200,zc(sR-200)-150,`Katto ${(Hc/1000).toFixed(2).replace('.',',')} m`);
+  buildShelf(sk,w1);
   updateChecks(zc,sk,d0,hs,leaf,sR,w0);
   if(typeof saveURL==='function')saveURL();
 }
@@ -1037,7 +1079,7 @@ function renderJoints(){
   setJ(jOn);
 }
 const jMarks=[];let jSaved=null;
-function setJ(on){jOn=on&&!!JO;paintState();groups.volyymit.visible=vS>0&&!jOn;const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
+function setJ(on){jOn=on&&!!JO;paintState();groups.volyymit.visible=vS>0&&!jOn;shelfState();const b=document.getElementById('jbtn');b.setAttribute('aria-pressed',String(jOn));b.textContent=jOn?'Piilota liitokset':'Näytä liitokset';
   groups.liitokset.visible=jOn;const ck=g=>document.getElementById('ly-'+g),sw=(g,v)=>{ck(g).checked=v;groups[g].visible=v;};
   if(jOn&&!jSaved){jSaved={};['mitat','tmutterit','seina'].forEach(g=>{jSaved[g]=ck(g).checked;sw(g,false);});}
   if(!jOn&&jSaved){for(const g in jSaved)sw(g,jSaved[g]);jSaved=null;}
@@ -1259,12 +1301,12 @@ function osaDraw(){const A=oList[oCur];if(!A||!osa.open)return;
       h+=`<div class="ends"><figure><figcaption>Vasen pää</figcaption>${svgView(A,ww,{x0:0,x1:a,corners:true,breakR:true,maxH:mh,label:'Vasen pää'})}</figure><figure><figcaption>Oikea pää</figcaption>${svgView(A,ww,{x0:b,x1:A.len,corners:true,breakL:true,maxH:mh,label:'Oikea pää'})}</figure></div>`;}}
   $o('svg').innerHTML=h+secSvg(A,w);
 }
-function osaShow(i){oCur=i;const A=oList[i],p=PARTS.find(x=>x.id===A.id&&(x.w===2)===A.mir)||PARTS.find(x=>x.id===A.id)||{n:'Osa',mat:''},n=A.meshes.length;
+function osaShow(i){oCur=i;const A=oList[i],p=PARTS.find(x=>x.id===A.id&&(x.w===2)===A.mir)||PARTS.find(x=>x.id===A.id)||EXTRA[A.id]||{n:'Osa',mat:''},n=A.meshes.length;
   const lam=Math.abs(A.thk-96)<1,sec=A.ply?`${mm(A.thk)} mm vaneri`:`${mm(Math.min(A.thk,A.wid))}×${mm(Math.max(A.thk,A.wid))}`;
   $o('h').textContent=p.n;
   $o('vars').innerHTML=oList.length>1?oList.map((v,j)=>`<button data-j="${j}" aria-pressed="${j===i}">${v.mir?'Toinen seinä: ':''}${mm(v.len)}×${mm(v.wid)}${v.holes.length&&!v.ply?', pultinreikä':''} · ${v.meshes.length} kpl</button>`).join(''):'';
   $o('facts').innerHTML=[[`${n} kpl`,'tätä kokoa'],[`${mm(A.len)} mm`,A.ply?'leveys':'pituus'],...(A.ply?[[`${mm(A.wid)} mm`,'korkeus']]:[]),[sec,lam?'liimattu 2 lankusta':A.ply?'levy':'poikkileikkaus'],...(!A.ply&&A.tilt>0.5&&A.tilt<89.5?[[dg(A.tilt)+'°','asennossa pystystä']]:[])].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  const stock=A.ply?'':lam?`<p>Aihio: 2 kpl 48×${mm(A.wid)}, kumpikin vähintään ${up50(A.len+20)} mm. Liimaa ja ruuvaa ensin yhteen, katkaise sitten valmiiseen mittaan.</p>`:(()=>{const st=[48,98,148,198].find(q=>q>=A.wid-1);return st&&st-A.wid>1&&A.thk<49?`<p>Aihio: 48×${st}, vähintään ${up50(A.len+20)} mm, halkaistaan leveyteen ${mm(A.wid)} mm. ${esc(p.mat)}.</p>`:`<p>Aihio: ${sec}, vähintään ${up50(A.len+20)} mm. ${esc(p.mat)}.</p>`;})();
+  const stock=A.ply?'':lam?`<p>Aihio: 2 kpl 48×${mm(A.wid)}, kumpikin vähintään ${up50(A.len+20)} mm. Liimaa ja ruuvaa ensin yhteen, katkaise sitten valmiiseen mittaan.</p>`:(()=>{const st=[48,98,148,198].find(q=>q>=A.wid-1);return st&&st-A.wid>1&&A.thk<49&&A.thk>40?`<p>Aihio: 48×${st}, vähintään ${up50(A.len+20)} mm, halkaistaan leveyteen ${mm(A.wid)} mm. ${esc(p.mat)}.</p>`:`<p>Aihio: ${sec}, vähintään ${up50(A.len+20)} mm. ${esc(p.mat)}.</p>`;})();
   $o('txt').innerHTML=stock+cutTable(A)+holeTable(A)+`<p class="note">Mitat ovat valmiin kappaleen mittoja: sahaa viivan jätepuolelta, terä vie noin 3 mm. ${A.face?'Kuva on kiipeilypuolelta katsottuna. ':''}${A.mode==='poly'&&n>1?'Sahaa yksi malliksi, sovita paikalleen ja kopioi loput siitä. ':''}Tarkista huoneen mitat ennen sahausta.</p>`;
   // 3D
   oS.children.filter(o=>o.userData.osa).forEach(o=>{oS.remove(o);o.geometry&&o.geometry.dispose();});oLab.forEach(l=>l.el.remove());oLab=[];
@@ -1324,7 +1366,7 @@ document.querySelectorAll('#sdegs button').forEach(b=>b.addEventListener('click'
 document.getElementById('ws').addEventListener('input',e=>{WSd=+e.target.value;buildWall();buildRoom();});
 // valinnat osoiteriville, jotta yhdistelmän voi jakaa linkkinä
 const PAGE='https://aleksirintanen.github.io/kiipeilyseina-3d/';
-function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(mP?'&m='+mP:'')+(jOn?'&j=1':'');}
+function stateQS(){return new URLSearchParams({a:deg,l:lev,w:W,t:topH,h:+hatch,le:+leftEnd,d:+dual,p:+(portal&&!dual&&W<3000),sd:sdeg,ws:WSd,g:gap,r:ang,c:Hc}).toString()+(vS?'&v='+vS:'')+(mP?'&m='+mP:'')+(hyOn?'&y=1':'')+(jOn?'&j=1':'');}
 // valmis paketti, jolle on ohje-38.html tai ohje-40.html: muutos näihin valintoihin muuttaa osia, joten ohje ei enää päde
 const PRESETS={38:'a=38&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=790&r=33.5&c=3500',40:'a=40&l=3&w=2240&t=150&h=0&le=0&d=0&p=1&sd=30&ws=1050&g=740&r=33.5&c=3500'};
 function presetState(qs){const a=new URLSearchParams(qs),on=Object.keys(PRESETS).find(n=>{const b=new URLSearchParams(PRESETS[n]);return ['a','l','w','t','h','le','d','p'].every(k=>a.get(k)===b.get(k));});
@@ -1339,9 +1381,10 @@ function loadURL(search){let q;try{q=new URLSearchParams(search);}catch(e){retur
   gap=num('g',CFG[deg].gap,v=>cl(v,300,1600));ang=num('r',ang,v=>cl(v,25,65));Hc=num('c',Hc,v=>cl(v,3000,4200));
   vS=num('v',vS,v=>Number.isInteger(v)&&cl(v,0,999));
   mP=num('m',mP,v=>[0,1,2].includes(v));
+  hyOn=num('y',+hyOn,v=>v===0||v===1)===1;
   gapIn.value=gap;angIn.value=ang;hcIn.value=Hc;document.getElementById('ws').value=WSd;
   document.getElementById('hatch').checked=hatch;document.getElementById('leftend').checked=leftEnd;document.getElementById('dual').checked=dual;}
-loadURL(location.search);
+loadURL(location.search);if(hyOn)camera.position.set(...VIEWS.takaa);
 {let last=vS||1;document.getElementById('volon').addEventListener('change',e=>{if(vS)last=vS;vS=e.target.checked?last:0;buildWall();buildRoom();});
  document.getElementById('volnew').addEventListener('click',()=>{vS=last=vS%999+1;buildWall();buildRoom();});}
 document.querySelectorAll('#paints button').forEach(b=>b.addEventListener('click',()=>{mP=+b.dataset.m;buildWall();buildRoom();}));
