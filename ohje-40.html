@@ -81,7 +81,7 @@ a{color:inherit}footer{padding:24px 0 50px}
 <p>Kapea pystysuora pala oikean etutolpan eteen. Valmista runkoa ei muuteta, joten jatkon voi lisätä milloin tahansa jälkikäteen. Se ei ole mukana ostoslistan määrissä eikä 3D-mallissa.</p>
 <div class="warn"><p><b>Sähköt ensin.</b> Jatko ei saa peittää kytkimiä eikä pistorasiaa. Katkaise niiltä virta sulakkeesta työn ajaksi ja varmista jännitteettömyys. Laita kannet paikalleen ennen kiipeämistä. Älä ruuvaa jatkoa huoneen seinään, koska johdot voivat kulkea oven pielessä.</p></div>
 <h3>1. Leveys</h3>
-<div class="js"><label>Jatkon leveys, mm<input type="number" id="jm" min="160" max="360" step="1" value="300" inputmode="numeric"></label></div>
+<div class="js"><label>Jatkon leveys, mm<input type="number" id="jm" min="160" max="360" step="1" value="270" inputmode="numeric"></label></div>
 <p class="m" id="jh" role="status"></p>
 <p>Mittaa väli tolpan etureunasta sekä kytkinten että pistorasian <b>peitelevyyn</b> ennen sahausta. Jatko työntyy noin 80 mm seinästä, joten viereen jätetään vähintään 40 mm tilaa sormille ja pistokkeelle. Jos väli on pienempi, kavenna jatkoa.</p>
 <div class="jk" id="jd"></div>
@@ -96,7 +96,7 @@ a{color:inherit}footer{padding:24px 0 50px}
 <li>Pyöristä ulkoreuna ja hio se, koska se on kulkureitin vieressä. Kokeile, että ovi aukeaa ja kytkimiä pääsee painamaan.</li></ol>
 <h3>Huomaa</h3><ul class="pt">
 <li><span id="jv"></span> Loppukaista on myös <b>sidekaistan varapala</b>, joten sahaa jatko vasta, kun lattiapalkit ovat kiinni seinässä molemmilta puolilta. Myös pieniä volyymeja tulee silloin vähemmän.</li>
-<li id="jl"></li>
+<li><b>Jos loppukaista on sahattu kapeammaksi</b> (aiemmassa ohjeessa 160 + 115 mm), tee jatkosta 250 mm leveä kahdesta palasta. Ne saa taustalevyn V4b vierestä jäävästä noin 508×1488 palasta: halkaise se kahdeksi 250 mm kaistaksi. Alempi pala on 250×1488 ja ylempi 250×797. Sauma tulee 1536 mm lattiasta, joten siirrä ylempi välipuu sen keskelle ja ruuvaa kumpikin pala siihen. Isoja volyymeja ei silloin saa tästä palasta.</li><li id="jl"></li>
 <li>Jatko on tarkoitettu kapeaksi lisäksi jalka- ja sivuotteille. Sen lujuutta ei ole laskettu.</li></ul></section>
 <footer class="m">Levyjaossa on 4 mm varaa sahanterälle. Tarkat piirrokset ja reikien paikat: klikkaa osaa 3D-mallissa.</footer>
 </main>
@@ -186,10 +186,10 @@ let sv={};try{sv=JSON.parse(localStorage.getItem('kiipeily-lista-40'))||{};}catc
 document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.checked=!!sv[c.id];c.onchange=()=>{sv[c.id]=c.checked;try{localStorage.setItem('kiipeily-lista-40',JSON.stringify(sv));}catch(e){}};});
 // päätyseinän jatko
 const JZ=[24,700,1500,2311];
-function jatko(){const raw=Math.round(+$('jm').value),W=Math.min(360,Math.max(160,raw||300)),v=W+40,G=W-96,r=Math.round,C=W>=270?[r(W*.3),r(W*.7)]:[r(W/2)],src=W<=270?'V4, loppukaista':W<=300?'V4, kun kaistat ovat 412 ja 500 mm':'erillinen pala';
+function jatko(){const raw=Math.round(+$('jm').value),W=Math.min(360,Math.max(160,raw||270)),v=W+40,G=W-96,r=Math.round,C=W>=270?[r(W*.3),r(W*.7)]:[r(W/2)],src=W<=270?'V4, loppukaista':'erillinen pala';
  $('jh').innerHTML=`${raw===W?'':`Leveys voi olla 160–360 mm, käytän ${W} mm. `}Tolpan etureunasta peitelevyihin pitää olla vähintään <b style="color:var(--ink)">${v} mm</b>.`;
  $('jn').textContent=11*C.length;$('jr').textContent=C.length>1?`kaksi pystyriviä, ${C[0]} ja ${C[1]} mm saumasta`:`yksi pystyrivi vanerin keskelle, ${C[0]} mm saumasta`;
- $('jv').innerHTML=W<=270?'Vaneri tulee levyn V4 loppukaistasta (noin 275×2440).':W<=300?'Vaneri mahtuu levyyn V4 vain, kun <b>kaupan kaistat muutetaan</b>: pyydä 425 ja 508 mm:n sijaan 412 ja 500 mm. Loppukaistaa jää silloin noin 300 mm, kun terä vie enintään 4 mm. Työvaraa ei jää juuri lainkaan, joten kysy terän leveys ensin. Jos levy on jo sahattu, tee jatkosta enintään 270 mm tai käytä erillistä palaa.':'Näin leveä jatko ei mahdu levyyn V4. Tarvitset erillisen vaneripalan.';
+ $('jv').innerHTML=W<=270?'Vaneri tulee levyn V4 loppukaistasta. Mittaa se ensin: sen pitäisi olla noin 275×2440, ja 270 mm on suurin leveys, jonka siitä saa yhtenä palana.':'Vaneri ei mahdu levyn V4 loppukaistaan (noin 275 mm). Tarvitset erillisen palan, tai kavenna jatko 270 mm:iin.';
  const dh=(a,b,y,s)=>`<path class="dm" d="M${a} ${y}H${b}M${a-5} ${y+5}l10-10M${b-5} ${y+5}l10-10"/><text class="dt" x="${(a+b)/2}" y="${y-8}" text-anchor="middle">${s}</text>`;
  const dv=(x,a,b,s)=>`<path class="dm" d="M${x} ${a}V${b}M${x-5} ${a+5}l10-10M${x-5} ${b+5}l10-10"/><text class="dt" x="${x+9}" y="${(a+b)/2+5}">${s}</text>`;
  const q=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
