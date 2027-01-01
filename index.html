@@ -466,11 +466,13 @@ function buildWall(){
   const boltMat=new T.MeshLambertMaterial({color:COL.metal});
   for(const xc of PT?[W]:[0,W])for(const f of PT?[0.5]:[0.3,0.72]){const b=new T.Mesh(boltGeo,boltMat);b.position.set(xc,PT?zBb-42:zlo+f*(zhi-zlo),sb);b.userData.part='pultti';groups.runko.add(b);pickables.push(b);}
   // T-mutterit
-  const COLS=[];for(let k=0;k<NR-1;k++)for(const f of[.25,.5,.75])COLS.push(cx(k)+pitch*f);
+  // tasainen 200 mm jako keskeltä, jos yksikään sarake ei osu kaareen (väli kaaren keskilinjaan vähintään 40 mm); muuten kolme saraketta kaariväliin
+  let COLS=[];for(let x=W/2%200+100;x<W-60;x+=200)if(x>=60)COLS.push(x);
+  if(COLS.some(x=>{for(let k=0;k<NR;k++)if(Math.abs(x-cx(k))<40)return true;return false;})){COLS=[];for(let k=0;k<NR-1;k++)for(const f of[.25,.5,.75])COLS.push(cx(k)+pitch*f);}
   const DR=[];for(let d=100;d<=L-100;d+=200)DR.push(d);
   // rengas- ja TRX-korvakkeet: kahden topout-mutterin paikalla, symmetrisesti keskikaaren molemmin puolin
   addPaint({SN,CS,sP});paintState();
-  const HX=PO&&W===2240?[COLS[4],COLS[7]]:[],TC=COLS.filter(x=>!HX.includes(x)),hzR=zP+topH/2;
+  const HX=PO&&W===2240?[COLS[COLS.length/2-2],COLS[COLS.length/2+1]]:[],TC=COLS.filter(x=>!HX.includes(x)),hzR=zP+topH/2;
   const nN=COLS.length*(DR.length+1)+(topH?TC.length:0);
   const nutGeo=new T.CylinderGeometry(10,10,3,12);
   nuts=new T.InstancedMesh(nutGeo,new T.MeshLambertMaterial({color:0x333333}),nN);
@@ -1059,7 +1061,7 @@ function makeJoints(g){
   [-180,-105,-30,30,105,180].forEach(x=>[-120,-30].forEach(s=>f('w425',[g.xj+x,sR+s,30],Zm)));
 
   joint('tmut','T-mutterit',{at:[(cx(0)+cx(1))/2,F(300)[0],F(300)[1]],r:[165,120,120],cam:[0.6,-1,0.5],where:'Paneeli, kikkeri, topout-lauta ja oikea pääty',
-    do:['Poraa reiät etupuolelta mutterin holkin mukaan, yleensä Ø12. Tee tämä ennen levyjen kiinnitystä.','Lyö tai vedä mutterit takapuolelta pohjaan.','Topout-lautaan tulee 10 mutteria. Kaksi reikää, 846 ja 1394 mm vasemmasta reunasta, jää ilman: niihin tulevat rengaskorvakkeiden pultit, joten poraa ne Ø11.','Topout-laudan mutterien takana on yläpalkki: poraa palkin etupintaan jokaisen kohdalle Ø28 upotus 3 mm laipalle ja Ø12 reikä 40 mm syvyyteen pultin kärjelle ennen liimausta.']});
+    do:['Jako on 200 × 200 mm. Sarakkeet 220, 420, 620, 820, 1020, 1220, 1420, 1620, 1820 ja 2020 mm paneelin vasemmasta reunasta. Tarkista rungosta ennen porausta: kaaren keskilinjaan pitää jäädä vähintään 40 mm. Lähimpänä ovat sarakkeet 620 ja 1620.','Poraa reiät etupuolelta mutterin holkin mukaan, yleensä Ø12. Tee tämä ennen levyjen kiinnitystä.','Lyö tai vedä mutterit takapuolelta pohjaan.','Topout-lautaan tulee 8 mutteria. Kaksi reikää, 820 ja 1420 mm vasemmasta reunasta, jää ilman: niihin tulevat rengaskorvakkeiden pultit, joten poraa ne Ø11.','Topout-laudan mutterien takana on yläpalkki: poraa palkin etupintaan jokaisen kohdalle Ø28 upotus 3 mm laipalle ja Ø12 reikä 40 mm syvyyteen pultin kärjelle ennen liimausta.']});
   NUTS.forEach(([p,d])=>f('tn',p,d));
 
   joint('panel','Paneelivanerit kaariin ja nurjahdustukiin',{at:[cx(1),F(1220)[0],F(1220)[1]],r:[190,170,170],cam:[0.7,1,0.1],where:'Koko paneeli',
@@ -1080,7 +1082,7 @@ function makeJoints(g){
     do:['Poraa ensin yläpalkkiin T-muttereiden upotukset (katso T-mutterit).','Liimaa koko pinta ja ruuvaa kahteen riviin 30 ja 122 mm laudan alareunasta, noin 240 mm välein.']});
   line(20,W-20,250).forEach(x=>[30,122].forEach(z=>f('w560',[x,sTF+18,zP+z],Sm)));
 
-  joint('korva','Rengas- ja TRX-korvakkeet',{at:[HX[0]+20,sTF-30,zBb+70],r:[170,150,120],cam:[0.6,1,0.45],where:'Topout-lauta, 846 ja 1394 mm vasemmasta reunasta',
+  joint('korva','Rengas- ja TRX-korvakkeet',{at:[HX[0]+20,sTF-30,zBb+70],r:[170,150,120],cam:[0.6,1,0.45],where:'Topout-lauta, 820 ja 1420 mm vasemmasta reunasta',
     do:['Poraa Ø11 reikä kohtisuoraan topout-laudan ja yläpalkin läpi, 75 mm palkin yläreunasta. Terän pitää olla vähintään 130 mm pitkä. Pidä puupala takana, ettei puu repeä.','Pujota pultti korvakkeen läpi edestä. Palkin taakse aluslevy Ø30 ja lukkomutteri. Käännä korvakkeen silmukka alaspäin ja kiristä niin, ettei korvake pyöri. Aluslevy ei saa painua puuhun.','Kiinnitä hihna korvakkeeseen aina lukkosulkurenkaalla tai pikalukolla. Suoraan pujotettuna reuna leikkaa hihnaa.','Kokeile ensin varovasti matalalta ja kiristä mutterit uudestaan kuukauden päästä.'],note:'Vain kiipeilyyn tarkoitettu korvake (EN 959). Silmukkaruuvi ei käy. Käytä seinää ja renkaita eri aikaan, äläkä keinu renkailla: rungon kaatumista ei ole laskettu.'});
   HX.forEach((x,i)=>{ins=i;f('mk',[x,sTF+21,hzR],Sm);});
 
